@@ -1,0 +1,19 @@
+{% extends "layouts/base.njk" %}
+{% set title = page.title %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/research">Research</a><span>/</span><span>{{ area.code }}</span></nav>
+    <h1>{{ page.title }}</h1>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap split">
+    <div class="prose">{{ page.body_md | md }}
+      {% if area.slug in ['ai-reliability', 'rag'] %}<p><a class="link-arrow" href="/research/acrc">See the ACRC project</a></p>{% endif %}
+      {% if area.slug in ['nlp', 'machine-learning'] %}<p><a class="link-arrow" href="/projects">See related projects</a></p>{% endif %}
+    </div>
+    <aside><p class="eyebrow">Other areas</p><ul class="list">{% for o in others %}<li><a href="/research/{{ o.slug }}">{{ o.page.title }}</a></li>{% endfor %}</ul></aside>
+  </div>
+</section>
+{% endblock %}

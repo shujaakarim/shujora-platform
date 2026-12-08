@@ -1,0 +1,35 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Dashboard' %}
+{% block content %}
+<p class="lead mt-0">Welcome back, {{ user.full_name.split(' ')[0] }}.</p>
+<div class="cols">
+  <div>
+    <section class="panel">
+      <div class="panel-head"><h2>My projects</h2><a class="small" href="/portal/projects">All projects</a></div>
+      {% for p in projects %}
+        <a class="flex between" href="/workspace/{{ p.slug }}"><span><strong>{{ p.title }}</strong> {% if p.project_role == 'lead' %}<span class="badge">Lead</span>{% endif %}<br><span class="small muted">{{ p.summary | truncate(110) }}</span></span><span class="badge badge-{{ p.status }}">{{ p.status }}</span></a>
+        <progress max="100" value="{{ p.progress }}" aria-label="Progress {{ p.progress }}%"></progress>
+        {% if not loop.last %}<hr class="rule">{% endif %}
+      {% else %}<p class="empty">You are not on a project team yet. Browse <a href="/portal/opportunities">open opportunities</a> or <a href="/portal/projects">projects accepting members</a>.</p>{% endfor %}
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>My open tasks</h2></div>
+      <ul class="list">{% for t in tasks %}<li class="flex between"><span><a href="/workspace/{{ t.project_slug }}/tasks">{{ t.title }}</a><br><span class="small muted">{{ t.project_title }}</span></span><span class="small">{% if t.due_date %}Due {{ t.due_date }}{% endif %} {{ forms.badge(t.status) }}</span></li>{% else %}<li class="muted">No open tasks assigned to you.</li>{% endfor %}</ul>
+    </section>
+  </div>
+  <div>
+    <section class="panel">
+      <div class="panel-head"><h2>Notifications</h2><a class="small" href="/portal/notifications">View all</a></div>
+      <ul class="list">{% for n in notifications %}<li class="{{ 'unread' if not n.read_at }}"><strong class="small">{{ n.title }}</strong><br><span class="small muted">{{ n.created_at | date('long') }}</span></li>{% else %}<li class="muted">Nothing yet.</li>{% endfor %}</ul>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Open opportunities</h2><a class="small" href="/portal/opportunities">Browse</a></div>
+      <ul class="list">{% for o in opps %}<li><a href="/opportunities/{{ o.slug }}">{{ o.title }}</a><br><span class="small muted">{{ o.domain }}{% if o.deadline %} · deadline {{ o.deadline }}{% endif %}</span></li>{% else %}<li class="muted">None open right now.</li>{% endfor %}</ul>
+    </section>
+    <section class="panel">
+      <h2>Recent applications</h2>
+      <ul class="list">{% for a in applications %}<li class="flex between"><span>{{ a.title }}</span>{{ forms.badge(a.status) }}</li>{% else %}<li class="muted">No applications yet.</li>{% endfor %}</ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

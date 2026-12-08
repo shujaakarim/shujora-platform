@@ -1,0 +1,31 @@
+{% extends "layouts/app.njk" %}
+{% set title = pf.title or 'New project page' %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="/admin/portfolio">← All</a>{% if pf.slug %}<a class="btn btn-sm" href="/projects/{{ pf.slug }}">View</a>{% endif %}{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="note">Describe only what the code and evidence show. Do not add metrics that are not reported in the repository.</p>
+  <form class="form mt-1" method="post" action="/admin/portfolio/{{ pf.id or 'new' }}" novalidate>{{ forms.csrf(csrfToken) }}
+    <div class="form-row">{{ forms.field('title', 'Title', pf, errors, required=true) }}{{ forms.field('category', 'Category', pf, errors) }}</div>
+    {{ forms.field('tagline', 'One-line summary', pf, errors, required=true) }}
+    <div class="form-row">{{ forms.field('period', 'Period', pf, errors) }}{{ forms.field('context', 'Context (internship, course…)', pf, errors) }}</div>
+    {{ forms.textarea('problem', 'Problem addressed', pf, errors, rows=3) }}
+    {{ forms.textarea('contribution', 'My contribution', pf, errors, rows=3) }}
+    {{ forms.textarea('implementation', 'Technical implementation', pf, errors, rows=5) }}
+    <div class="field"><label for="f-pipeline">Pipeline steps (one per line)</label><textarea id="f-pipeline" name="pipeline" rows="5">{% for s in pf.pipeline_json | fromjson %}{{ s }}
+{% endfor %}</textarea></div>
+    <div class="field"><label for="f-features">Key features (one per line)</label><textarea id="f-features" name="features" rows="4">{% for s in pf.features_json | fromjson %}{{ s }}
+{% endfor %}</textarea></div>
+    <div class="form-row">{{ forms.field('languages', 'Languages', pf, errors) }}{{ forms.field('libraries', 'Libraries & frameworks', pf, errors) }}</div>
+    {{ forms.field('dataset', 'Dataset (verified)', pf, errors) }}
+    <div class="form-row">
+      {{ forms.select('repo_name', 'GitHub repository', [['', '— no public repository —']].concat(repos | opts('name', 'name')), pf.repo_name, errors) }}
+      {{ forms.field('demo_url', 'Live demo URL', pf, errors, type='url') }}
+    </div>
+    {{ forms.field('status', 'Status (e.g. Completed, In progress)', pf, errors, required=true) }}
+    {{ forms.textarea('limitations', 'Limitations / disclaimer', pf, errors, rows=2) }}
+    <div class="field"><label for="f-shots">Screenshots (JSON array of {"src": "/img/projects/…", "alt": "…"})</label><textarea id="f-shots" name="screenshots_json" rows="4" class="mono">{{ pf.screenshots_json }}</textarea>{% if errors.screenshots_json %}<span class="error">{{ errors.screenshots_json }}</span>{% endif %}<span class="hint">Image files must be placed in public/img/projects/ on the server.</span></div>
+    <div class="form-row">{{ forms.field('sort_order', 'Sort order', pf, errors, type='number') }}<div class="stack"><label class="check"><input type="checkbox" name="published" {% if pf.published %}checked{% endif %}> Published</label><label class="check"><input type="checkbox" name="featured" {% if pf.featured %}checked{% endif %}> Featured on home page</label></div></div>
+    <div><button class="btn btn-accent" type="submit">Save</button></div>
+  </form>
+</section>
+{% endblock %}

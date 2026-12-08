@@ -1,0 +1,10 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Publications' %}
+{% block actions %}<a class="btn btn-accent btn-sm" href="/admin/publications/new">Add publication</a>{% endblock %}
+{% block content %}
+<section class="panel"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Title</th><th>Status</th><th>Review</th><th>Public</th><th>Year</th><th>Submitted by</th></tr></thead>
+  <tbody>{% for p in rows %}<tr><td><a href="/admin/publications/{{ p.id }}">{{ p.title | truncate(90) }}</a></td><td>{{ forms.badge(p.status) }}</td><td>{{ forms.badge(p.review_status) }}</td><td>{{ 'Yes' if p.is_public else 'No' }}</td><td>{{ p.year or '' }}</td><td class="small">{{ p.submitter or '—' }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">None.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

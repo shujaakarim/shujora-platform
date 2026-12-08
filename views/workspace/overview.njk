@@ -1,0 +1,46 @@
+{% extends "layouts/app.njk" %}
+{% set title = p.title %}
+{% block content %}
+{% include "workspace/_tabs.njk" %}
+<div class="cols">
+  <div>
+    <section class="panel">
+      <div class="panel-head"><h2>Progress</h2><span class="small muted">{{ p.progress }}%</span></div>
+      <progress max="100" value="{{ p.progress }}" aria-label="Project progress"></progress>
+      <p class="small muted mt-1">Tasks: {{ taskCounts.todo }} to do · {{ taskCounts.in_progress }} in progress · {{ taskCounts.done }} done</p>
+    </section>
+    <section class="panel prose">
+      <h2>About this project</h2>
+      <p>{{ p.summary }}</p>
+      {% if p.description %}{{ p.description | md }}{% endif %}
+      {% if p.objectives %}<h3>Objectives</h3>{{ p.objectives | md }}{% endif %}
+      {% if p.research_questions %}<h3>Research questions</h3>{{ p.research_questions | md }}{% endif %}
+      {% if p.methodology %}<h3>Methodology</h3>{{ p.methodology | md }}{% endif %}
+    </section>
+    {% if isLead %}
+    <section class="panel">
+      <details class="inline"><summary>Edit project details</summary>
+        <form class="form" method="post" action="/workspace/{{ p.slug }}/settings">{{ forms.csrf(csrfToken) }}
+          {{ forms.field('summary', 'Summary', p, {}, required=true) }}
+          {{ forms.textarea('description', 'Description (Markdown)', p, {}, rows=5) }}
+          {{ forms.textarea('objectives', 'Objectives', p, {}, rows=4) }}
+          {{ forms.textarea('research_questions', 'Research questions', p, {}, rows=4) }}
+          {{ forms.textarea('methodology', 'Methodology', p, {}, rows=5) }}
+          <div class="form-row">{{ forms.select('status', 'Status', [['planning','Planning'],['active','Active'],['paused','Paused'],['completed','Completed']], p.status, {}) }}{{ forms.field('progress', 'Progress (%)', p, {}, type='number', attrs='min="0" max="100"') }}</div>
+          <label class="check"><input type="checkbox" name="accepts_requests" {% if p.accepts_requests %}checked{% endif %}> Accept join requests from approved members</label>
+          <div><button class="btn btn-accent btn-sm" type="submit">Save</button></div>
+        </form>
+      </details>
+    </section>
+    {% endif %}
+  </div>
+  <div>
+    <section class="panel"><div class="panel-head"><h2>Announcements</h2><a class="small" href="/workspace/{{ p.slug }}/discussion">All</a></div>
+      <ul class="list">{% for a in announcements %}<li><strong>{{ a.title }}</strong><br><span class="byline">{{ a.full_name }} · {{ a.created_at | date }}</span></li>{% else %}<li class="muted">No announcements.</li>{% endfor %}</ul></section>
+    <section class="panel"><h2>Milestones</h2>
+      <ul class="list">{% for m in milestones %}<li class="flex between"><span>{{ m.title }}<br><span class="small muted">{{ m.due_date or 'No date' }}</span></span>{{ forms.badge(m.status) }}</li>{% else %}<li class="muted">No milestones yet.</li>{% endfor %}</ul></section>
+    <section class="panel"><h2>Team</h2>
+      <ul class="list">{% for m in team %}<li class="flex">{{ forms.avatar(m) }}<span>{{ m.full_name }}{% if m.project_role == 'lead' %} <span class="badge">Lead</span>{% endif %}<br><span class="small muted">{{ m.position }}</span></span></li>{% endfor %}</ul></section>
+  </div>
+</div>
+{% endblock %}

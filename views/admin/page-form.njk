@@ -1,0 +1,15 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Edit: ' + pg.title %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="/admin/content">← Content</a>{% endblock %}
+{% block content %}
+<div class="cols">
+  <section class="panel">
+    <form class="form" method="post" action="/admin/content/pages/{{ pg.slug }}">{{ forms.csrf(csrfToken) }}
+      {{ forms.field('title', 'Title', pg, {}, required=true) }}
+      <div class="field"><label for="f-body">Body (Markdown)</label><textarea id="f-body" name="body_md" rows="26" class="mono small">{{ pg.body_md }}</textarea></div>
+      <div><button class="btn btn-accent" type="submit">Save page</button></div>
+    </form>
+  </section>
+  <section class="panel prose"><h2>Current preview</h2>{{ pg.body_md | md }}</section>
+</div>
+{% endblock %}

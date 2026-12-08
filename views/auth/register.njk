@@ -1,0 +1,56 @@
+{% extends "layouts/base.njk" %}
+{% import "macros/forms.njk" as forms %}
+{% set title = 'Join' %}
+{% block transitions %}{% endblock %}
+{% block main %}
+<div class="auth-shell">
+  {% include "auth/_aside.njk" %}
+  <div class="auth-main">
+    <div class="auth-card">
+      <p class="eyebrow">Membership application</p>
+      <h1>Join {{ site.lab_name }}</h1>
+      {% if closed %}
+        <p class="note">Registration is currently closed. Please check back later or <a href="/contact">contact us</a>.</p>
+      {% else %}
+      <p class="muted">All fields marked <span class="req">*</span> are required. Your application is reviewed by an administrator after you verify your email.</p>
+      {% if errors | length %}<div class="flash flash-error" role="alert">Please correct the highlighted fields.</div>{% endif %}
+      <form class="form" method="post" action="/register" enctype="multipart/form-data" novalidate>
+        {{ forms.csrf(csrfToken) }}
+        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <fieldset class="form"><legend>Account</legend>
+          {{ forms.field('full_name', 'Full name', values, errors, required=true, attrs='autocomplete="name" maxlength="120"') }}
+          {{ forms.field('email', 'Email', values, errors, type='email', required=true, attrs='autocomplete="email"') }}
+          <div class="form-row">
+            {{ forms.field('password', 'Password', {}, errors, type='password', required=true, hint='10+ characters with letters and numbers.', attrs='autocomplete="new-password" minlength="10"') }}
+            {{ forms.field('password_confirm', 'Confirm password', {}, errors, type='password', required=true, attrs='autocomplete="new-password"') }}
+          </div>
+        </fieldset>
+        <fieldset class="form"><legend>Profile</legend>
+          <div class="form-row">
+            {{ forms.field('country', 'Country', values, errors, required=true, attrs='autocomplete="country-name"') }}
+            {{ forms.field('organization', 'University or organisation', values, errors, required=true, attrs='autocomplete="organization"') }}
+          </div>
+          {{ forms.field('position', 'Academic or professional role', values, errors, required=true, placeholder='e.g. MS student, ML engineer, lecturer') }}
+          {{ forms.textarea('research_interests', 'Research interests', values, errors, required=true, rows=2, hint='Comma-separated, e.g. NLP, RAG, robustness') }}
+          {{ forms.textarea('skills', 'Technical skills', values, errors, required=true, rows=2, hint='Comma-separated, e.g. Python, PyTorch, SQL') }}
+          {{ forms.textarea('bio', 'Short biography', values, errors, required=true, rows=4, hint='30–2000 characters.', maxlength=2000) }}
+          <div class="form-row">
+            {{ forms.field('linkedin_url', 'LinkedIn URL', values, errors, type='url', placeholder='https://www.linkedin.com/in/…') }}
+            {{ forms.field('portfolio_url', 'Portfolio or website', values, errors, type='url', placeholder='https://…') }}
+          </div>
+          {{ forms.textarea('reason_for_joining', 'Why do you want to join?', values, errors, required=true, rows=3, maxlength=1500) }}
+        </fieldset>
+        <fieldset class="form"><legend>Files</legend>
+          <div class="field"><label for="f-photo">Profile photograph <span class="req">*</span></label><input id="f-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required {% if errors.photo %}aria-invalid="true"{% endif %}><span class="hint">JPG, PNG or WebP, up to 3 MB.</span>{% if errors.photo %}<span class="error">{{ errors.photo }}</span>{% endif %}</div>
+          <div class="field"><label for="f-cv">CV (optional)</label><input id="f-cv" type="file" name="cv" accept="application/pdf,.docx"><span class="hint">PDF or DOCX, up to 5 MB. Visible only to administrators.</span>{% if errors.cv %}<span class="error">{{ errors.cv }}</span>{% endif %}</div>
+        </fieldset>
+        <label class="check"><input type="checkbox" name="accept_terms" {% if values.accept_terms %}checked{% endif %} required> <span>I agree to the <a href="/terms" target="_blank">terms of use</a>, <a href="/guidelines" target="_blank">community guidelines</a> and <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
+        {% if errors.accept_terms %}<span class="error">{{ errors.accept_terms }}</span>{% endif %}
+        <div><button class="btn btn-accent" type="submit">Submit application <span class="arrow">→</span></button></div>
+      </form>
+      <p class="small muted mt-1">Already a member? <a href="/login">Sign in</a>.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

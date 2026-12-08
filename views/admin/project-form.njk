@@ -1,0 +1,35 @@
+{% extends "layouts/app.njk" %}
+{% set title = pr.title if pr.id else 'New research project' %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="/admin/projects">← All</a>{% if pr.id %}<a class="btn btn-sm" href="/workspace/{{ pr.slug }}">Open workspace</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="cols">
+  <section class="panel">
+    <form class="form" method="post" action="/admin/projects/{{ pr.id or 'new' }}" novalidate>{{ forms.csrf(csrfToken) }}
+      {{ forms.field('title', 'Title', pr, errors, required=true) }}
+      {{ forms.field('summary', 'Summary', pr, errors, required=true) }}
+      {{ forms.textarea('description', 'Description (Markdown)', pr, errors, rows=5) }}
+      {{ forms.textarea('objectives', 'Research objectives', pr, errors, rows=3) }}
+      {{ forms.textarea('research_questions', 'Research questions', pr, errors, rows=3) }}
+      {{ forms.textarea('methodology', 'Methodology', pr, errors, rows=4) }}
+      <div class="form-row">
+        {{ forms.select('lead_user_id', 'Project leader', [['', '— none —']].concat(users | opts('id', 'full_name')), pr.lead_user_id, errors) }}
+        {{ forms.select('visibility', 'Visibility', [['private', 'Private (members only)'], ['public', 'Public listing']], pr.visibility, errors) }}
+      </div>
+      <div class="form-row">
+        {{ forms.select('status', 'Status', [['planning', 'Planning'], ['active', 'Active'], ['paused', 'Paused'], ['completed', 'Completed']], pr.status, errors) }}
+        {{ forms.field('progress', 'Progress (%)', pr, errors, type='number', attrs='min="0" max="100"') }}
+      </div>
+      <label class="check"><input type="checkbox" name="accepts_requests" {% if pr.accepts_requests %}checked{% endif %}> Accept join requests from approved members</label>
+      <div><button class="btn btn-accent" type="submit">Save project</button></div>
+    </form>
+  </section>
+  {% if pr.id %}
+  <div>
+    <section class="panel"><h2>Team</h2><ul class="list">{% for m in team %}<li>{{ m.full_name }} <span class="small muted">{{ m.project_role }}</span></li>{% else %}<li class="muted">No members yet.</li>{% endfor %}</ul>
+      <p class="small muted">Add or remove members from the workspace Team tab.</p></section>
+    <section class="panel danger-zone"><h2>Delete project</h2><p class="small muted">Deletes tasks, discussions, milestones and workspace documents.</p>
+      <form class="form" method="post" action="/admin/projects/{{ pr.id }}/delete" data-confirm="Delete this project permanently?">{{ forms.csrf(csrfToken) }}{{ forms.field('confirm', 'Type the slug: ' + pr.slug, {}, {}, required=true) }}<div><button class="btn btn-danger btn-sm" type="submit">Delete project</button></div></form></section>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

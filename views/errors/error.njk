@@ -1,0 +1,9 @@
+{% extends "layouts/base.njk" %}
+{% set noindex = true %}
+{% block main %}
+<section class="section"><div class="wrap-narrow status-hero">
+  <h1>{{ title or 'Something went wrong' }}</h1>
+  <p class="lead">{{ message }}</p>
+  <div class="btn-row mt-2 center-row"><a class="btn btn-accent" href="/">Home</a>{% if user %}<a class="btn btn-ghost" href="/portal">Portal</a>{% endif %}</div>
+</div></section>
+{% endblock %}

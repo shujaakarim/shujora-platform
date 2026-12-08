@@ -1,0 +1,50 @@
+{% extends "layouts/app.njk" %}
+{% set title = p.title %}
+{% block content %}
+{% include "workspace/_tabs.njk" %}
+<section class="panel">
+  <details class="inline"><summary>+ New task</summary>
+    <form class="form" method="post" action="/workspace/{{ p.slug }}/tasks">{{ forms.csrf(csrfToken) }}
+      {{ forms.field('title', 'Title', {}, {}, required=true) }}
+      {{ forms.textarea('description', 'Description', {}, {}, rows=3) }}
+      <div class="form-row">
+        {% if isLead %}{{ forms.select('assignee_id', 'Assignee', [['', 'Unassigned']].concat(team | opts('id', 'full_name')), '', {}) }}{% else %}{{ forms.select('assignee_id', 'Assignee', [['', 'Unassigned'], [user.id, 'Me']], '', {}) }}{% endif %}
+        {{ forms.field('due_date', 'Due date', {}, {}, type='date') }}
+      </div>
+      <div><button class="btn btn-accent btn-sm" type="submit">Create task</button></div>
+    </form>
+  </details>
+</section>
+<div class="kanban">
+  {% for col in [['todo', 'To do'], ['in_progress', 'In progress'], ['done', 'Done']] %}
+  <section class="kanban-col" aria-label="{{ col[1] }}">
+    <h3>{{ col[1] }}</h3>
+    {% for t in tasks %}{% if t.status == col[0] %}
+    <div class="task">
+      <strong>{{ t.title }}</strong>
+      {% if t.description %}<p class="small muted mb-0">{{ t.description }}</p>{% endif %}
+      <p class="small muted mb-0">{{ t.assignee or 'Unassigned' }}{% if t.due_date %} · due {{ t.due_date }}{% endif %}</p>
+      <div class="flex small mt-1">
+        {% for s in [['todo', 'To do'], ['in_progress', 'Start'], ['done', 'Done']] %}{% if s[0] != t.status %}<form method="post" action="/workspace/{{ p.slug }}/tasks/{{ t.id }}/status">{{ forms.csrf(csrfToken) }}<input type="hidden" name="status" value="{{ s[0] }}"><button class="btn-link" type="submit">{{ s[1] }}</button></form>{% endif %}{% endfor %}
+        {% if isLead %}<form method="post" action="/workspace/{{ p.slug }}/tasks/{{ t.id }}/delete" data-confirm="Delete this task?">{{ forms.csrf(csrfToken) }}<button class="btn-link" type="submit">Delete</button></form>{% endif %}
+      </div>
+    </div>
+    {% endif %}{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+<section class="panel mt-2">
+  <div class="panel-head"><h2>Milestones</h2></div>
+  <ul class="list">{% for m in milestones %}<li class="flex between"><span><strong>{{ m.title }}</strong>{% if m.description %}<br><span class="small muted">{{ m.description }}</span>{% endif %}<br><span class="small muted">{{ m.due_date or 'No date' }}</span></span>
+    <span class="flex">{{ forms.badge(m.status) }}{% if isLead %}<form method="post" action="/workspace/{{ p.slug }}/milestones/{{ m.id }}/toggle">{{ forms.csrf(csrfToken) }}<button class="btn-link small" type="submit">{{ 'Mark planned' if m.status == 'achieved' else 'Mark achieved' }}</button></form>{% endif %}</span></li>
+  {% else %}<li class="muted">No milestones.</li>{% endfor %}</ul>
+  {% if isLead %}
+  <details class="inline mt-1"><summary>+ Add milestone</summary>
+    <form class="form" method="post" action="/workspace/{{ p.slug }}/milestones">{{ forms.csrf(csrfToken) }}
+      <div class="form-row">{{ forms.field('title', 'Title', {}, {}, required=true) }}{{ forms.field('due_date', 'Due date', {}, {}, type='date') }}</div>
+      {{ forms.textarea('description', 'Description', {}, {}, rows=2) }}
+      <div><button class="btn btn-sm" type="submit">Add milestone</button></div>
+    </form>
+  </details>{% endif %}
+</section>
+{% endblock %}

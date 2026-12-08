@@ -1,0 +1,31 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Site content' %}
+{% block content %}
+<div class="cols">
+  <section class="panel">
+    <h2>Pages</h2>
+    <ul class="list">{% for p in pages %}<li class="flex between"><span><a href="/admin/content/pages/{{ p.slug }}">{{ p.title }}</a> <span class="small muted mono">{{ p.slug }}</span>{% if p.is_draft_notice %} <span class="badge badge-pending">legal draft</span>{% endif %}</span><span class="small muted">{{ p.updated_at | date }}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="panel">
+    <h2>Brand &amp; settings</h2>
+    <form class="form" method="post" action="/admin/content/settings">{{ forms.csrf(csrfToken) }}
+      {{ forms.field('org_name', 'Organisation name', settings, {}) }}
+      {{ forms.field('lab_name', 'Research division', settings, {}) }}
+      {{ forms.field('tagline', 'Tagline', settings, {}) }}
+      {{ forms.textarea('brand_notice', 'Brand notice (footer)', settings, {}, rows=2) }}
+      {{ forms.field('contact_email', 'Public contact email', settings, {}, type='email') }}
+      <label class="check"><input type="checkbox" name="registration_open" {% if settings.registration_open == '1' %}checked{% endif %}> Registration open</label>
+      <div><button class="btn btn-sm" type="submit">Save settings</button></div>
+    </form>
+  </section>
+</div>
+<section class="panel" id="profile">
+  <h2>Profile data (CV)</h2>
+  <p class="small muted">Drives the About and Experience pages. Edit carefully; invalid JSON is rejected and nothing is saved.</p>
+  <form class="form" method="post" action="/admin/content/profile">{{ forms.csrf(csrfToken) }}
+    <label class="visually-hidden" for="pj">Profile JSON</label>
+    <textarea id="pj" name="profile_json" rows="24" class="mono small">{{ profileJson }}</textarea>
+    <div><button class="btn btn-sm" type="submit">Save profile data</button></div>
+  </form>
+</section>
+{% endblock %}

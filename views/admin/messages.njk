@@ -1,0 +1,10 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Messages' %}
+{% block content %}
+<div class="filters">{% for s in [['', 'All'], ['new', 'New'], ['read', 'Read'], ['archived', 'Archived']] %}<a class="chip" href="/admin/messages{{ '?status=' + s[0] if s[0] }}" aria-current="{{ 'true' if status == s[0] }}">{{ s[1] }}</a>{% endfor %}</div>
+<section class="panel"><div class="table-wrap"><table class="data">
+  <thead><tr><th>From</th><th>Subject</th><th>Type</th><th>Received</th><th>Status</th></tr></thead>
+  <tbody>{% for m in rows %}<tr><td>{{ m.name }}<br><span class="small muted">{{ m.email }}</span></td><td><a href="/admin/messages/{{ m.id }}">{{ m.subject }}</a></td><td class="small">{{ m.kind }}</td><td class="small">{{ m.created_at | date('long') }}</td><td>{{ forms.badge(m.status) }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No messages.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

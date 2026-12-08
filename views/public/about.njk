@@ -1,0 +1,65 @@
+{% extends "layouts/base.njk" %}
+{% set title = 'About' %}
+{% set description = 'About Shujaat Karim: education at FUUAST, internships in AI and data science, skills, certifications, achievements and volunteering.' %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">About</p>
+    <h1>From Hunza to research on reliable AI.</h1>
+    <p class="lead">{{ profile.summary }}</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap split split-wide">
+    <div class="prose" data-reveal>
+      <h2 class="mt-0">{{ bio.title }}</h2>
+      {{ bio.body_md | md }}
+      <h2>{{ philosophy.title }}</h2>
+      {{ philosophy.body_md | md }}
+    </div>
+    <dl class="facts" data-reveal="100">
+      {% for e in profile.education %}
+      <div><dt>Education</dt><dd><strong>{{ e.degree }}</strong><br>{{ e.institution }}<br><span class="muted small">{{ e.period }} · GPA {{ e.gpa }}</span></dd></div>
+      <div><dt>Research focus</dt><dd>{{ e.focus }}</dd></div>
+      {% endfor %}
+      <div><dt>Location</dt><dd>{{ profile.location }}</dd></div>
+      <div><dt>Languages</dt><dd>{% for l in profile.languages %}{{ l.name }} ({{ l.level }}){% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
+      <div><dt>Links</dt><dd><a href="{{ profile.github }}" rel="noopener">GitHub</a> · <a href="{{ profile.linkedin }}" rel="noopener">LinkedIn</a> · <a href="/contact">Contact</a></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">Skills</p><h2>Self-assessed, as on my CV</h2></div><p>Levels are my own honest assessment. Libraries I have used in public code are listed separately so you can check them on GitHub.</p></div>
+    <div class="grid grid-4">
+      {% for g in profile.skills %}
+      <div class="card" data-reveal="{{ loop.index0 * 60 }}"><h3>{{ g.group }}</h3><ul class="list">{% for s in g.items %}<li class="flex between"><span>{{ s.name }}</span>{% if s.level %}<span class="badge">{{ s.level }}</span>{% endif %}</li>{% endfor %}</ul></div>
+      {% endfor %}
+    </div>
+    <p class="mt-2 small muted">Also used in public projects: {% for x in profile.observedInCode %}<span class="tag">{{ x }}</span> {% endfor %}</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap grid grid-2">
+    <div data-reveal>
+      <p class="eyebrow">Certifications</p>
+      <ul class="list">
+        {% for c in profile.certifications %}<li class="flex between"><span><strong>{{ c.title }}</strong><br><span class="muted small">{{ c.issuer }}</span></span>{% if c.url %}<a class="small" href="{{ c.url }}" rel="noopener">Verify ↗</a>{% endif %}</li>{% endfor %}
+      </ul>
+    </div>
+    <div data-reveal="100">
+      <p class="eyebrow">Achievements</p>
+      <ul class="list">
+        {% for a in profile.achievements %}<li class="flex between"><span><strong>{{ a.title }}</strong><br><span class="muted small">{{ a.detail }}</span></span>{% if a.url %}<a class="small" href="{{ a.url }}" rel="noopener">Certificate ↗</a>{% endif %}</li>{% endfor %}
+      </ul>
+      <p class="eyebrow mt-2">Volunteering</p>
+      <ul class="list">
+        {% for v in profile.volunteering %}<li><strong>{{ v.title }}</strong> <span class="muted small">· {{ v.period }}</span><br><span class="muted small">{{ v.detail }}</span></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

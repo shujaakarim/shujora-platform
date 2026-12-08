@@ -1,0 +1,31 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Documents' %}
+{% block content %}
+<section class="panel">
+  <details class="inline"><summary>+ Add a public or restricted research document</summary>
+    <form class="form" method="post" action="/admin/documents" enctype="multipart/form-data">{{ forms.csrf(csrfToken) }}
+      {{ forms.field('title', 'Title', {}, {}, required=true) }}
+      {{ forms.textarea('description', 'Description', {}, {}, rows=2) }}
+      {{ forms.select('access', 'Access', [['restricted', 'Restricted — on request'], ['public', 'Public download']], 'restricted', {}) }}
+      {{ forms.textarea('license_note', 'Licence / sharing conditions shown to requesters', {}, {}, rows=2) }}
+      <div class="field"><label for="f-file">File</label><input id="f-file" type="file" name="file" required></div>
+      <div><button class="btn btn-accent btn-sm" type="submit">Add document</button></div>
+    </form>
+  </details>
+</section>
+<section class="panel"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Document</th><th>Project</th><th>Versions</th><th>Access</th><th>Change access</th><th></th></tr></thead>
+  <tbody>{% for d in docs %}<tr>
+    <td><a href="/admin/documents/{{ d.id }}/download">{{ d.title }}</a><br><span class="small muted">{{ d.file_name }}</span></td>
+    <td class="small">{{ d.project_title or '—' }}</td><td>{{ d.versions }}</td><td>{{ forms.badge('approved' if d.access == 'public' else ('pending' if d.access == 'restricted' else 'closed'), d.access) }}</td>
+    <td><details class="inline"><summary>Edit</summary>
+      <form class="form" method="post" action="/admin/documents/{{ d.id }}/access">{{ forms.csrf(csrfToken) }}
+        {{ forms.select('access', 'Access', [['project', 'Project team only'], ['restricted', 'Restricted — on request'], ['public', 'Public']], d.access, {}) }}
+        {{ forms.textarea('license_note', 'Licence note', d, {}, rows=2) }}
+        <label class="check small"><input type="checkbox" name="rights_confirmed"> Co-authors, licence and publisher terms allow this sharing</label>
+        <div><button class="btn btn-sm" type="submit">Save</button></div>
+      </form></details></td>
+    <td><details class="inline"><summary>Delete</summary><form class="form" method="post" action="/admin/documents/{{ d.id }}/delete" data-confirm="Delete this document? Approved access links will be revoked.">{{ forms.csrf(csrfToken) }}<label class="check small"><input type="checkbox" name="purge"> Also erase stored files</label><button class="btn btn-danger btn-sm" type="submit">Delete</button></form></details></td>
+  </tr>{% else %}<tr><td colspan="6" class="muted">No documents.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

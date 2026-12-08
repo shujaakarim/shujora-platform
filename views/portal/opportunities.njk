@@ -1,0 +1,12 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Research opportunities' %}
+{% block content %}
+{% for o in opps %}
+<section class="panel">
+  <div class="panel-head"><h2>{{ o.title }}</h2>{% if o.my_status %}{{ forms.badge(o.my_status, 'You: ' + (o.my_status | humanize)) }}{% endif %}</div>
+  <p class="small muted">{{ o.domain }}{% if o.project_title %} · Project: {{ o.project_title }}{% endif %} · {{ o.positions }} position{{ 's' if o.positions != 1 }}{% if o.deadline %} · deadline {{ o.deadline }}{% endif %}</p>
+  <p>{{ o.description | truncate(320) }}</p>
+  <div class="btn-row"><a class="btn btn-ghost btn-sm" href="/opportunities/{{ o.slug }}">Details</a>{% if not o.my_status or o.my_status == 'withdrawn' %}<a class="btn btn-accent btn-sm" href="/portal/opportunities/{{ o.id }}/apply">Apply</a>{% endif %}</div>
+</section>
+{% else %}<p class="empty">No open opportunities right now. You'll be notified when new ones are published.</p>{% endfor %}
+{% endblock %}

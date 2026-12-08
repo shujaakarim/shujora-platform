@@ -1,0 +1,10 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Research opportunities' %}
+{% block actions %}<a class="btn btn-accent btn-sm" href="/admin/opportunities/new">New opportunity</a>{% endblock %}
+{% block content %}
+<section class="panel"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Title</th><th>Domain</th><th>Positions</th><th>Deadline</th><th>Status</th><th>To review</th></tr></thead>
+  <tbody>{% for o in rows %}<tr><td><a href="/admin/opportunities/{{ o.id }}">{{ o.title }}</a></td><td class="small">{{ o.domain }}</td><td>{{ o.positions }}</td><td class="small">{{ o.deadline or '—' }}</td><td>{{ forms.badge(o.status) }}</td><td>{% if o.pending %}<span class="badge badge-pending">{{ o.pending }}</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No opportunities yet.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

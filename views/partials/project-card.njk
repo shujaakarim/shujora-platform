@@ -1,0 +1,10 @@
+<a class="card project-card" href="/projects/{{ p.slug }}" data-reveal="{{ loop.index0 * 80 if loop else 0 }}">
+  <div class="pc-top"><span>{{ p.category }}</span><span>{{ p.period or '' }}</span></div>
+  <h3>{{ p.title }}</h3>
+  <p>{{ p.tagline }}</p>
+  <div class="mini-pipe" aria-hidden="true">{% for s in (p.pipeline_json | fromjson) %}<i></i>{% endfor %}</div>
+  <div class="pc-foot">
+    <span class="tags">{% for l in (p.languages | lines) %}{% if loop.index <= 2 %}<span class="tag">{{ l }}</span>{% endif %}{% endfor %}</span>
+    <span class="go" aria-hidden="true">→</span>
+  </div>
+</a>

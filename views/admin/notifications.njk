@@ -1,0 +1,14 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Announcements' %}
+{% block content %}
+<section class="panel">
+  <h2>Send a research announcement</h2>
+  <form class="form" method="post" action="/admin/notifications" data-confirm="Send this announcement now?">{{ forms.csrf(csrfToken) }}
+    {{ forms.select('audience', 'Audience', [['all', 'All approved members']].concat(projects | opts('id', 'title')), 'all', {}) }}
+    {{ forms.field('title', 'Title', {}, {}, required=true) }}
+    {{ forms.textarea('body', 'Message', {}, {}, required=true, rows=5) }}
+    <label class="check"><input type="checkbox" name="email" checked> Also email members who have email notifications on</label>
+    <div><button class="btn btn-accent" type="submit">Send</button></div>
+  </form>
+</section>
+{% endblock %}

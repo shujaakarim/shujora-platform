@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% set pageTitle = (title + ' · ' if title else '') + 'Shujaat Karim · ' + (site.lab_name or 'SHUJORA Labs') %}
+  <title>{{ pageTitle }}</title>
+  <meta name="description" content="{{ description or 'Shujaat Karim — AI reliability research for large language models, retrieval-augmented generation and NLP. Research portfolio and collaboration platform of SHUJORA Labs.' }}">
+  <link rel="canonical" href="{{ baseUrl }}{{ path }}">
+  <meta property="og:type" content="{{ ogType or 'website' }}">
+  <meta property="og:title" content="{{ title or 'Shujaat Karim · SHUJORA Labs' }}">
+  <meta property="og:description" content="{{ description or 'AI reliability research, projects and an open research collaboration community.' }}">
+  <meta property="og:url" content="{{ baseUrl }}{{ path }}">
+  <meta property="og:image" content="{{ baseUrl }}/static/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#15803d">
+  {% if noindex %}<meta name="robots" content="noindex">{% endif %}
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700&display=swap">
+  <link rel="stylesheet" href="/static/css/site.css">
+  {% block transitions %}<link rel="stylesheet" href="/static/css/transitions.css">{% endblock %}
+  {% block head %}{% endblock %}
+  {% block jsonld %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<a class="skip-link" href="#main">Skip to content</a>
+{% block shell %}
+  {% include "partials/header.njk" %}
+  <main id="main" tabindex="-1">
+    {% block main %}{% endblock %}
+  </main>
+  {% include "partials/footer.njk" %}
+  {% include "partials/flash.njk" %}
+{% endblock %}
+<script src="/static/vendor/gsap/gsap.min.js" defer></script>
+<script src="/static/vendor/gsap/ScrollTrigger.min.js" defer></script>
+<script src="/static/js/site.js" defer></script>
+</body>
+</html>

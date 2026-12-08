@@ -1,0 +1,15 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Notifications' %}
+{% block actions %}<form method="post" action="/portal/notifications/read-all">{{ forms.csrf(csrfToken) }}<button class="btn btn-ghost btn-sm" type="submit">Mark all read</button></form>{% endblock %}
+{% block content %}
+<section class="panel">
+  <ul class="list">
+    {% for n in items %}
+    <li class="flex between {{ 'unread' if not n.read_at }}">
+      <span><strong>{{ n.title }}</strong>{% if n.body %}<br><span class="small muted">{{ n.body | truncate(240) }}</span>{% endif %}<br><span class="small muted">{{ n.created_at | date('long') }}</span></span>
+      {% if n.link %}<form method="post" action="/portal/notifications/{{ n.id }}/open">{{ forms.csrf(csrfToken) }}<button class="btn btn-ghost btn-sm" type="submit">Open</button></form>{% endif %}
+    </li>
+    {% else %}<li class="muted">No notifications.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

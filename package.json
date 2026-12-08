@@ -1,0 +1,38 @@
+{
+  "name": "shujora-platform",
+  "version": "1.0.0",
+  "description": "SHUJORA Research & Technologies: research portfolio of Shujaat Karim and research collaboration platform",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test --test-concurrency=1 \"tests/*.test.js\"",
+    "create-owner": "node scripts/create-owner.js",
+    "backup": "node scripts/backup.js --keep 14"
+  },
+  "author": "Shujaat Karim",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.0.3",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.2",
+    "gsap": "^3.15.0",
+    "helmet": "^8.3.0",
+    "marked": "^18.1.2",
+    "morgan": "^1.12.1",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.3.1",
+    "nunjucks": "^3.2.4",
+    "sanitize-html": "^2.18.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.1"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}

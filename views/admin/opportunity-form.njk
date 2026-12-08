@@ -1,0 +1,43 @@
+{% extends "layouts/app.njk" %}
+{% set title = o.title if o.id else 'New opportunity' %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="/admin/opportunities">← All</a>{% endblock %}
+{% block content %}
+<div class="cols">
+  <section class="panel">
+    <form class="form" method="post" action="/admin/opportunities/{{ o.id or 'new' }}" novalidate>{{ forms.csrf(csrfToken) }}
+      {{ forms.field('title', 'Title', o, errors, required=true) }}
+      {{ forms.textarea('description', 'Description', o, errors, required=true, rows=5) }}
+      {{ forms.textarea('research_problem', 'Research problem', o, errors, rows=3) }}
+      <div class="form-row">{{ forms.field('domain', 'Domain', o, errors) }}{{ forms.select('project_id', 'Linked project (accepted applicants join it)', [['', '— none —']].concat(projects | opts('id', 'title')), o.project_id, errors) }}</div>
+      {{ forms.textarea('required_skills', 'Required skills (comma or line separated)', o, errors, rows=2) }}
+      {{ forms.textarea('responsibilities', 'Responsibilities (one per line)', o, errors, rows=3) }}
+      {{ forms.textarea('expected_contributions', 'Expected contributions', o, errors, rows=3) }}
+      <div class="form-row">{{ forms.field('positions', 'Available positions', o, errors, type='number', required=true, attrs='min="1"') }}{{ forms.field('deadline', 'Application deadline', o, errors, type='date') }}</div>
+      {{ forms.select('status', 'Status', [['draft', 'Draft (hidden)'], ['open', 'Open'], ['closed', 'Closed'], ['filled', 'Filled']], o.status, errors, required=true) }}
+      <div><button class="btn btn-accent" type="submit">Save</button></div>
+    </form>
+    {% if o.id %}<form class="mt-1" method="post" action="/admin/opportunities/{{ o.id }}/delete" data-confirm="Delete this opportunity and all its applications?">{{ forms.csrf(csrfToken) }}<button class="btn-link" type="submit">Delete opportunity</button></form>{% endif %}
+  </section>
+  {% if o.id %}
+  <section class="panel">
+    <h2>Applications</h2>
+    {% for a in apps %}
+    <div class="stack">
+      <div class="flex between"><strong>{{ a.full_name }}</strong>{{ forms.badge(a.status) }}</div>
+      <p class="small muted mb-0">{{ a.position }} · {{ a.organization }} · {{ a.email }}</p>
+      <p class="small"><strong>Motivation:</strong> {{ a.motivation }}</p>
+      {% if a.relevant_experience %}<p class="small"><strong>Experience:</strong> {{ a.relevant_experience }}</p>{% endif %}
+      {% if a.availability %}<p class="small"><strong>Availability:</strong> {{ a.availability }}</p>{% endif %}
+      <a class="small" href="/admin/members/{{ a.user_id }}">Full profile</a>
+      {% if a.status == 'submitted' %}
+      <form class="form" method="post" action="/admin/applications/{{ a.id }}/decide">{{ forms.csrf(csrfToken) }}
+        {{ forms.textarea('note', 'Decision note (sent to applicant)', {}, {}, rows=2) }}
+        <div class="btn-row"><button class="btn btn-sm" name="decision" value="accept" type="submit">Accept</button><button class="btn btn-ghost btn-sm" name="decision" value="reject" type="submit">Reject</button></div>
+      </form>{% elif a.decision_note %}<p class="small muted">Note: {{ a.decision_note }}</p>{% endif %}
+    </div>
+    {% if not loop.last %}<hr class="rule">{% endif %}
+    {% else %}<p class="muted">No applications yet.</p>{% endfor %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "layouts/app.njk" %}
+{% set title = p.title %}
+{% block content %}
+{% include "workspace/_tabs.njk" %}
+<div class="cols">
+  <section class="panel">
+    <h2>Team</h2>
+    <ul class="list">{% for m in team %}<li class="flex between"><span class="flex">{{ forms.avatar(m) }}<span><a href="/portal/members/{{ m.id }}">{{ m.full_name }}</a>{% if m.project_role == 'lead' %} <span class="badge">Lead</span>{% endif %}<br><span class="small muted">{{ m.position }} · joined {{ m.joined_at | date }}</span></span></span>
+      {% if isLead and m.id != user.id %}<form method="post" action="/workspace/{{ p.slug }}/team/{{ m.id }}/remove" data-confirm="Remove {{ m.full_name }} from this project?">{{ forms.csrf(csrfToken) }}<button class="btn-link small" type="submit">Remove</button></form>{% endif %}</li>{% endfor %}</ul>
+    {% if isLead %}
+    <form class="inline-form mt-1" method="post" action="/workspace/{{ p.slug }}/team/add">{{ forms.csrf(csrfToken) }}
+      {{ forms.field('email', 'Add approved member by email', {}, {}, type='email', required=true) }}<button class="btn btn-sm" type="submit">Add & notify</button>
+    </form>{% endif %}
+  </section>
+  {% if isLead %}
+  <section class="panel">
+    <h2>Join requests</h2>
+    <ul class="list">{% for r in requests %}<li><strong>{{ r.full_name }}</strong> <span class="small muted">{{ r.position }} · {{ r.organization }}</span><p class="small">{{ r.message }}</p>
+      <div class="flex">
+        <form method="post" action="/workspace/{{ p.slug }}/requests/{{ r.id }}">{{ forms.csrf(csrfToken) }}<input type="hidden" name="decision" value="accept"><button class="btn btn-sm" type="submit">Accept</button></form>
+        <form method="post" action="/workspace/{{ p.slug }}/requests/{{ r.id }}" data-confirm="Decline this request?">{{ forms.csrf(csrfToken) }}<input type="hidden" name="decision" value="reject"><button class="btn btn-ghost btn-sm" type="submit">Decline</button></form>
+      </div></li>{% else %}<li class="muted">No pending requests.</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "layouts/base.njk" %}
+{% set title = 'Not found' %}
+{% set noindex = true %}
+{% block main %}
+<section class="section"><div class="wrap-narrow status-hero">
+  <p class="eyebrow">404</p>
+  <h1>This page drifted out of the graph.</h1>
+  <p class="lead">The page you are looking for does not exist or you do not have access to it.</p>
+  <div class="btn-row mt-2 center-row"><a class="btn btn-accent" href="/">Home</a><a class="btn btn-ghost" href="/projects">Projects</a></div>
+</div></section>
+{% endblock %}

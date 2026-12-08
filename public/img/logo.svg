@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="SHUJORA">
+  <!-- Mark: a ridgeline (Hunza) drawn as a connected graph: three peaks, five nodes -->
+  <path d="M4 38 L16 18 L24 28 L32 10 L44 38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M16 18 L32 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2.5" opacity=".55"/>
+  <circle cx="16" cy="18" r="3.2" fill="#22C55E"/>
+  <circle cx="32" cy="10" r="3.2" fill="#22C55E"/>
+  <circle cx="24" cy="28" r="2.6" fill="currentColor"/>
+  <circle cx="4" cy="38" r="2.2" fill="currentColor"/>
+  <circle cx="44" cy="38" r="2.2" fill="currentColor"/>
+</svg>

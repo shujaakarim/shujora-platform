@@ -1,0 +1,16 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Members' %}
+{% block content %}
+<div class="filters">
+  <a class="chip" href="/admin/members" aria-current="{{ 'true' if not status }}">All</a>
+  {% for s in ['pending_approval', 'pending_verification', 'approved', 'rejected', 'suspended', 'deactivated'] %}<a class="chip" href="/admin/members?status={{ s }}" aria-current="{{ 'true' if status == s }}">{{ s | statuslabel }} ({{ counts[s] or 0 }})</a>{% endfor %}
+</div>
+<form class="filters" method="get"><input type="hidden" name="status" value="{{ status }}"><label class="visually-hidden" for="q">Search</label><input id="q" type="search" name="q" value="{{ q }}" placeholder="Name, email or organisation"><button class="btn btn-sm" type="submit">Search</button></form>
+<section class="panel">
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Name</th><th>Email</th><th>Organisation</th><th>Role</th><th>Status</th><th>Registered</th></tr></thead>
+    <tbody>{% for m in rows %}<tr><td><a href="/admin/members/{{ m.id }}">{{ m.full_name }}</a>{% if m.is_owner %} <span class="badge">Owner</span>{% endif %}</td><td class="small">{{ m.email }}</td><td class="small">{{ m.organization }}<br><span class="muted">{{ m.country }}</span></td><td class="small">{{ m.role | role }}</td><td>{{ forms.badge(m.status, m.status | statuslabel) }}</td><td class="small">{{ m.created_at | date }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No accounts found.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

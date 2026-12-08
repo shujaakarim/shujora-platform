@@ -1,0 +1,18 @@
+{% extends "layouts/base.njk" %}
+{% import "macros/forms.njk" as forms %}
+{% set title = 'Choose a new password' %}
+{% set noindex = true %}
+{% block transitions %}{% endblock %}
+{% block main %}
+<section class="section"><div class="wrap-narrow">
+  <div class="auth-card">
+    <h1>Choose a new password</h1>
+    <form class="form" method="post" action="/reset-password">{{ forms.csrf(csrfToken) }}
+      <input type="hidden" name="token" value="{{ token }}">
+      {{ forms.field('password', 'New password', {}, errors, type='password', required=true, hint='10+ characters with letters and numbers.', attrs='autocomplete="new-password"') }}
+      {{ forms.field('password_confirm', 'Confirm new password', {}, errors, type='password', required=true, attrs='autocomplete="new-password"') }}
+      <div><button class="btn btn-accent" type="submit">Update password</button></div>
+    </form>
+  </div>
+</div></section>
+{% endblock %}

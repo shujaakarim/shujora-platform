@@ -1,0 +1,18 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Member directory' %}
+{% block content %}
+<form class="filters" method="get" action="/portal/directory" role="search">
+  <label class="visually-hidden" for="q">Search members</label>
+  <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search by name, interest, skill, organisation or country">
+  <button class="btn btn-sm" type="submit">Search</button>
+</form>
+<div class="member-grid">
+  {% for m in members %}
+  <a class="panel member-card" href="/portal/members/{{ m.id }}">
+    {{ forms.avatar(m) }}
+    <span><strong>{{ m.full_name }}</strong><br><span class="small muted">{{ m.position }} · {{ m.organization }}</span><br><span class="small muted">{{ m.country }}</span>
+      <span class="tags mt-1">{% for i in m.research_interests | lines %}{% if loop.index <= 3 %}<span class="tag">{{ i }}</span>{% endif %}{% endfor %}</span></span>
+  </a>
+  {% else %}<p class="empty">No members match your search.</p>{% endfor %}
+</div>
+{% endblock %}

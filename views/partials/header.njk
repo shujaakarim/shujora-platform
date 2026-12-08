@@ -1,0 +1,34 @@
+{% set navItems = [
+  ['/research', 'Research'], ['/projects', 'Projects'], ['/publications', 'Publications'],
+  ['/experience', 'Experience'], ['/about', 'About'], ['/collaborate', 'Collaborate'], ['/contact', 'Contact']
+] %}
+<header class="site-header{% if darkHeader %} on-dark{% endif %}">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="SHUJORA Labs home">
+      {% include "partials/logo.njk" %}
+      <span><span class="brand-name">SHUJORA</span><span class="brand-sub">LABS · SHUJAAT KARIM</span></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      {% for item in navItems %}
+        <a href="{{ item[0] }}"{% if path == item[0] or path.startsWith(item[0] + '/') %} aria-current="page"{% endif %}>{{ item[1] }}</a>
+      {% endfor %}
+    </nav>
+    <div class="header-actions">
+      {% if user %}
+        <a class="btn btn-ghost btn-sm hide-sm" href="/portal">Portal{% if unread %} · {{ unread }}{% endif %}</a>
+      {% else %}
+        <a class="btn btn-ghost btn-sm hide-sm" href="/login">Sign in</a>
+        <a class="btn btn-accent btn-sm hide-sm" href="/register">Join the lab</a>
+      {% endif %}
+      <button class="menu-toggle" type="button" data-menu-toggle="menu-open" aria-expanded="false" aria-controls="mobile-nav"><span></span><span class="visually-hidden">Menu</span></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile">
+    <a href="/">Home</a>
+    {% for item in navItems %}<a href="{{ item[0] }}">{{ item[1] }}</a>{% endfor %}
+    <div class="mobile-actions">
+      {% if user %}<a class="btn btn-light" href="/portal">Member portal</a>
+      {% else %}<a class="btn btn-light" href="/login">Sign in</a><a class="btn btn-accent" href="/register">Join the lab</a>{% endif %}
+    </div>
+  </nav>
+</header>

@@ -1,0 +1,23 @@
+{% extends "layouts/base.njk" %}
+{% set title = 'Research materials' %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Research materials</p>
+    <h1>Papers, datasets and documents.</h1>
+    <p class="lead">Some materials are restricted by co-author agreements, licences or publisher terms. You can request access and a reviewer will respond by email.</p>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap">
+    {% for d in docs %}
+    <article class="pub">
+      <div><span class="badge badge-{{ 'approved' if d.access == 'public' else 'pending' }}">{{ 'Open' if d.access == 'public' else 'On request' }}</span></div>
+      <div><h3>{{ d.title }}</h3>{% if d.description %}<p class="muted">{{ d.description }}</p>{% endif %}{% if d.license_note %}<p class="meta">{{ d.license_note }}</p>{% endif %}
+        <div class="btn-row mt-1">{% if d.access == 'public' %}<a class="btn btn-sm" href="/documents/{{ d.id }}/download">Download</a>{% else %}<a class="btn btn-sm btn-ghost" href="/documents/{{ d.id }}/request">Request access</a>{% endif %}</div>
+      </div>
+    </article>
+    {% else %}<p class="empty">No materials are listed yet.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

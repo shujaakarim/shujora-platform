@@ -1,0 +1,66 @@
+{% extends "layouts/app.njk" %}
+{% set title = m.full_name %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="/admin/members">← Members</a>{% endblock %}
+{% block content %}
+<div class="cols">
+  <div>
+    <section class="panel">
+      <div class="flex">{{ forms.avatar(m, 'avatar-lg') }}<div><h2 class="mt-0">{{ m.full_name }}</h2>{{ forms.badge(m.status, m.status | statuslabel) }} <span class="badge">{{ m.role | role }}</span>{% if m.is_owner %} <span class="badge badge-approved">Protected owner account</span>{% endif %}</div></div>
+      <hr class="rule">
+      <dl class="dl">
+        <dt>Email</dt><dd>{{ m.email }} {% if m.email_verified_at %}<span class="badge badge-approved">verified</span>{% else %}<span class="badge badge-pending">unverified</span>{% endif %}</dd>
+        <dt>Country</dt><dd>{{ m.country }}</dd><dt>Organisation</dt><dd>{{ m.organization }}</dd><dt>Role</dt><dd>{{ m.position }}</dd>
+        <dt>Interests</dt><dd>{{ m.research_interests }}</dd><dt>Skills</dt><dd>{{ m.skills }}</dd>
+        <dt>Biography</dt><dd>{{ m.bio }}</dd><dt>Reason for joining</dt><dd>{{ m.reason_for_joining }}</dd>
+        <dt>Links</dt><dd>{% if m.linkedin_url %}<a href="{{ m.linkedin_url }}" rel="noopener nofollow">LinkedIn</a> {% endif %}{% if m.portfolio_url %}<a href="{{ m.portfolio_url }}" rel="noopener nofollow">Portfolio</a>{% endif %}</dd>
+        <dt>CV</dt><dd>{% if m.cv_file_id %}<a href="/admin/members/{{ m.id }}/cv">Download CV</a> <span class="small muted">(access is logged)</span>{% else %}<span class="muted">None</span>{% endif %}</dd>
+        <dt>Registered</dt><dd>{{ m.created_at | date('long') }}</dd><dt>Last sign-in</dt><dd>{{ m.last_login_at | date('long') if m.last_login_at else '—' }}</dd>
+        {% if m.status_reason %}<dt>Status note</dt><dd>{{ m.status_reason }}</dd>{% endif %}
+      </dl>
+    </section>
+    <section class="panel"><h2>History</h2><ul class="list">{% for h in history %}<li class="small"><code class="k">{{ h.action }}</code> by {{ h.full_name or 'system' }} · {{ h.created_at | date('long') }}</li>{% else %}<li class="muted">No recorded actions.</li>{% endfor %}</ul></section>
+  </div>
+  <div>
+    {% if canManage %}
+    <section class="panel">
+      <h2>Account decision</h2>
+      {% if m.status in ['pending_approval', 'rejected'] %}
+        <form method="post" action="/admin/members/{{ m.id }}/approve">{{ forms.csrf(csrfToken) }}<button class="btn btn-accent" type="submit">Approve membership</button></form>
+      {% endif %}
+      {% if m.status == 'pending_approval' %}
+        <form class="form mt-1" method="post" action="/admin/members/{{ m.id }}/reject" data-confirm="Reject this application? The applicant will be emailed.">{{ forms.csrf(csrfToken) }}{{ forms.textarea('note', 'Reason (sent to applicant)', {}, {}, required=true, rows=2) }}<div><button class="btn btn-ghost btn-sm" type="submit">Reject</button></div></form>
+      {% endif %}
+      {% if m.status == 'pending_verification' %}<p class="small muted">Waiting for the applicant to verify their email. Approval is possible only after verification.</p>{% endif %}
+      {% if m.status == 'approved' and can('members.suspend') %}
+        <form class="form" method="post" action="/admin/members/{{ m.id }}/suspend" data-confirm="Suspend this account? The member will be signed out immediately.">{{ forms.csrf(csrfToken) }}{{ forms.textarea('note', 'Reason for suspension', {}, {}, required=true, rows=2) }}<div><button class="btn btn-danger btn-sm" type="submit">Suspend</button></div></form>
+      {% endif %}
+      {% if m.status in ['suspended', 'deactivated'] and can('members.suspend') %}
+        <form method="post" action="/admin/members/{{ m.id }}/reactivate">{{ forms.csrf(csrfToken) }}<button class="btn" type="submit">Reactivate account</button></form>
+      {% endif %}
+    </section>
+    {% if canAssignRole %}
+    <section class="panel">
+      <h2>Role</h2>
+      <form class="inline-form" method="post" action="/admin/members/{{ m.id }}/role" data-confirm="Change this member's role? Permissions change immediately.">{{ forms.csrf(csrfToken) }}
+        {{ forms.select('role', 'Global role', [['member', 'Member'], ['collaborator', 'Research Collaborator'], ['project_lead', 'Project Lead'], ['research_admin', 'Research Administrator']], m.role, {}) }}
+        <button class="btn btn-sm" type="submit">Save role</button>
+      </form>
+    </section>
+    {% endif %}
+    {% if canDelete %}
+    <section class="panel danger-zone">
+      <h2>Delete permanently</h2>
+      <p class="small muted">Removes the account, photo and CV. Authored posts remain as "Former member". This cannot be undone.</p>
+      <form class="form" method="post" action="/admin/members/{{ m.id }}/delete" data-confirm="Permanently delete {{ m.full_name }}? This cannot be undone.">{{ forms.csrf(csrfToken) }}
+        {{ forms.field('confirm_email', 'Type the member\'s email to confirm', {}, {}, required=true) }}
+        <div><button class="btn btn-danger btn-sm" type="submit">Delete account</button></div>
+      </form>
+    </section>
+    {% endif %}
+    {% else %}
+    <section class="panel"><p class="muted">{% if m.is_owner %}The owner account is protected and cannot be changed from the dashboard.{% elif m.id == user.id %}You cannot change your own account status or role.{% else %}You do not have permission to change this account.{% endif %}</p></section>
+    {% endif %}
+    <section class="panel"><h2>Projects</h2><ul class="list">{% for p in projects %}<li>{{ p.title }} <span class="small muted">{{ p.project_role }}</span></li>{% else %}<li class="muted">None.</li>{% endfor %}</ul></section>
+  </div>
+</div>
+{% endblock %}

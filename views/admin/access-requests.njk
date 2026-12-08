@@ -1,0 +1,25 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Document access requests' %}
+{% block content %}
+{% for a in rows %}
+<section class="panel" id="r{{ a.id }}">
+  <div class="panel-head"><h2>{{ a.doc_title }}</h2>
+    {% if a.status == 'approved' and a.expires_at and a.expires_at < now %}{{ forms.badge('closed', 'expired') }}{% else %}{{ forms.badge(a.status) }}{% endif %}</div>
+  <p class="small"><strong>{{ a.requester_name }}</strong> &lt;{{ a.requester_email }}&gt;{% if a.user_id %} · <a href="/admin/members/{{ a.user_id }}">member profile</a>{% endif %} · {{ a.created_at | date('long') }}</p>
+  <p>{{ a.reason }}</p>
+  {% if a.status == 'pending' %}
+  <form class="form" method="post" action="/admin/access-requests/{{ a.id }}/decide">{{ forms.csrf(csrfToken) }}
+    <div class="form-row">{{ forms.field('days', 'Link valid for (days)', {days: 14}, {}, type='number', attrs='min="1" max="365"') }}{{ forms.field('max_downloads', 'Maximum downloads', {max_downloads: 5}, {}, type='number', attrs='min="1" max="100"') }}</div>
+    {{ forms.textarea('note', 'Note to requester', {}, {}, rows=2) }}
+    <div class="btn-row"><button class="btn btn-sm" name="decision" value="approve" type="submit">Approve & email link</button><button class="btn btn-ghost btn-sm" name="decision" value="reject" type="submit">Reject</button></div>
+  </form>
+  {% elif a.status == 'approved' %}
+  <p class="small muted">Expires {{ a.expires_at | date('long') }} · {{ a.download_count }}/{{ a.max_downloads }} downloads</p>
+  <div class="flex">
+    <form method="post" action="/admin/access-requests/{{ a.id }}/expire" data-confirm="Expire this link now?">{{ forms.csrf(csrfToken) }}<button class="btn btn-ghost btn-sm" type="submit">Expire now</button></form>
+    <form method="post" action="/admin/access-requests/{{ a.id }}/revoke" data-confirm="Revoke access?">{{ forms.csrf(csrfToken) }}<button class="btn btn-danger btn-sm" type="submit">Revoke</button></form>
+  </div>
+  {% elif a.decision_note %}<p class="small muted">{{ a.decision_note }}</p>{% endif %}
+</section>
+{% else %}<p class="empty">No access requests.</p>{% endfor %}
+{% endblock %}

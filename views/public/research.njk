@@ -1,0 +1,27 @@
+{% extends "layouts/base.njk" %}
+{% set title = 'Research' %}
+{% set darkHeader = true %}
+{% set description = 'Research areas of Shujaat Karim and SHUJORA Labs: AI reliability, retrieval-augmented generation, trustworthy AI, NLP and machine learning.' %}
+{% block main %}
+<section class="page-hero dark">
+  <div class="wrap">
+    <p class="eyebrow">Research</p>
+    <h1>Questions worth testing carefully.</h1>
+    <p class="lead muted">The common thread is reliability: AI systems should behave well under the imperfect conditions they meet in practice, and claims about them should be verifiable.</p>
+  </div>
+</section>
+<section class="section dark">
+  <div class="wrap feature">
+    <div data-reveal><p class="eyebrow">Flagship · Ongoing</p><h2 class="mt-0">{{ acrc.title }}</h2><p class="muted">Final Year Project at FUUAST. Implementation of the ACRC framework defined in our published systematic review.</p><a class="btn btn-light" href="/research/acrc">Research page <span class="arrow">→</span></a></div>
+    <div data-reveal="100">{% include "partials/acrc-diagram.njk" %}</div>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">Areas</p><h2>Research areas</h2></div><p>Each area page lists the questions I am interested in and links to related work.</p></div>
+    <ul class="area-list">
+      {% for a in areas %}<li data-reveal="{{ loop.index0 * 60 }}"><a href="/research/{{ a.slug }}"><span class="code">{{ a.code }}</span><span class="t">{{ a.page.title }}</span><span aria-hidden="true">↗</span><span class="d">{{ a.page.body_md | plain | truncate(170) }}</span></a></li>{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

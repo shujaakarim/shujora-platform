@@ -1,0 +1,14 @@
+{% extends "layouts/app.njk" %}
+{% set title = m.subject %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="/admin/messages">← Messages</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  <dl class="dl"><dt>From</dt><dd>{{ m.name }} &lt;{{ m.email }}&gt;</dd><dt>Type</dt><dd>{{ m.kind }}</dd><dt>Received</dt><dd>{{ m.created_at | date('long') }}</dd></dl>
+  <hr class="rule">
+  <p class="prose">{{ m.message | nl2br }}</p>
+  <div class="btn-row mt-1">
+    <a class="btn btn-accent btn-sm" href="mailto:{{ m.email }}?subject={{ ('Re: ' + m.subject) | urlencode }}">Reply by email</a>
+    {% if m.status != 'archived' %}<form method="post" action="/admin/messages/{{ m.id }}/archive">{{ forms.csrf(csrfToken) }}<button class="btn btn-ghost btn-sm" type="submit">Archive</button></form>{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "layouts/base.njk" %}
+{% set title = 'Projects' %}
+{% set description = 'Projects by Shujaat Karim in NLP, machine learning, time-series anomaly detection and computer vision, documented from their source code.' %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Projects</p>
+    <h1>Applied machine learning, documented honestly.</h1>
+    <p class="lead">Descriptions are written from the code in each repository. Projects without public code say so.</p>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap">
+    <div class="grid grid-3">
+      {% for p in projects %}{% include "partials/project-card.njk" %}{% endfor %}
+    </div>
+    {% if extraRepos.length %}
+    <h2 class="mt-2">More on GitHub</h2>
+    <div class="grid grid-3">
+      {% for r in extraRepos %}<a class="card project-card" href="{{ r.html_url }}" rel="noopener"><div class="pc-top"><span>{{ r.language or 'Code' }}</span></div><strong class="mono">{{ r.name }}</strong><p>{{ r.description or '' }}</p></a>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

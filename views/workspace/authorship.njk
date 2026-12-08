@@ -1,0 +1,34 @@
+{% extends "layouts/app.njk" %}
+{% set title = p.title %}
+{% block content %}
+{% include "workspace/_tabs.njk" %}
+<p class="note note-info">Authorship is never automatic. Members propose a claim describing their contribution (using CRediT roles); the project lead or an administrator reviews it and every decision is recorded with a note.</p>
+{% if isMember %}
+<section class="panel mt-1">
+  <details class="inline"><summary>+ Propose authorship or contribution credit</summary>
+    <form class="form" method="post" action="/workspace/{{ p.slug }}/authorship">{{ forms.csrf(csrfToken) }}
+      {{ forms.field('output_title', 'Output (paper, report, dataset…)', {}, {}, required=true) }}
+      <fieldset><legend>Contribution roles</legend><div class="grid grid-2">{% for r in CREDIT_ROLES %}<label class="check"><input type="checkbox" name="credit_roles" value="{{ r }}"> {{ r }}</label>{% endfor %}</div></fieldset>
+      {{ forms.textarea('contribution_statement', 'Contribution statement', {}, {}, required=true, rows=5, hint='Specific, verifiable description of what you did (50+ characters).') }}
+      <div><button class="btn btn-accent btn-sm" type="submit">Submit for review</button></div>
+    </form>
+  </details>
+</section>
+{% endif %}
+{% for c in claims %}
+<section class="panel">
+  <div class="panel-head"><h2>{{ c.full_name }} — {{ c.output_title }}</h2>{{ forms.badge(c.status) }}</div>
+  <div class="tags">{% for r in c.credit_roles | fromjson %}<span class="tag">{{ r }}</span>{% endfor %}</div>
+  <p class="mt-1">{{ c.contribution_statement }}</p>
+  <p class="small muted">Proposed {{ c.created_at | date }}</p>
+  {% if c.reviews.length %}<h3>Review record</h3><ul class="list">{% for r in c.reviews %}<li class="small">{{ forms.badge(r.decision) }} by {{ r.reviewer or 'former reviewer' }} on {{ r.created_at | date('long') }}<br>{{ r.note }}</li>{% endfor %}</ul>{% endif %}
+  {% if isLead and c.user_id != user.id and c.status in ['proposed', 'needs_revision'] %}
+  <form class="form mt-1" method="post" action="/workspace/{{ p.slug }}/authorship/{{ c.id }}/review">{{ forms.csrf(csrfToken) }}
+    {{ forms.select('decision', 'Decision', [['approved', 'Approve'], ['needs_revision', 'Needs revision'], ['rejected', 'Reject']], 'approved', {}) }}
+    {{ forms.textarea('note', 'Review note (recorded)', {}, {}, required=true, rows=2) }}
+    <div><button class="btn btn-sm" type="submit">Record decision</button></div>
+  </form>{% endif %}
+  {% if c.user_id == user.id and c.status in ['proposed', 'needs_revision'] %}<form method="post" action="/workspace/{{ p.slug }}/authorship/{{ c.id }}/withdraw" data-confirm="Withdraw this claim?">{{ forms.csrf(csrfToken) }}<button class="btn-link small" type="submit">Withdraw</button></form>{% endif %}
+</section>
+{% else %}<p class="empty mt-1">No authorship claims yet.</p>{% endfor %}
+{% endblock %}

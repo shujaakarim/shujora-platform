@@ -1,0 +1,65 @@
+{% extends "layouts/base.njk" %}
+{% import "macros/forms.njk" as forms %}
+{% set noindex = true %}
+{% block transitions %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/app.css">{% endblock %}
+{% macro side(href, label, count=0, exact=false) %}
+  <a class="side-link" href="{{ href }}"{% if path == href or (not exact and path.startsWith(href + '/')) %} aria-current="page"{% endif %}>{{ label }}{% if count %}<span class="count">{{ count }}</span>{% endif %}</a>
+{% endmacro %}
+{% block shell %}
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Portal navigation">
+    <a class="brand" href="/">{% include "partials/logo.njk" %}<span><span class="brand-name">SHUJORA</span><span class="brand-sub">{{ 'CONTROL CENTRE' if path.startsWith('/admin') else 'MEMBER PORTAL' }}</span></span></a>
+    {% if user.status == 'approved' %}
+      <div class="side-label">Workspace</div>
+      {{ side('/portal', 'Dashboard', exact=true) }}
+      {{ side('/portal/projects', 'Projects') }}
+      {{ side('/portal/opportunities', 'Opportunities') }}
+      {{ side('/portal/applications', 'My applications') }}
+      {{ side('/portal/publications', 'Publication submissions') }}
+      {{ side('/portal/directory', 'Member directory') }}
+      {{ side('/portal/notifications', 'Notifications', unread) }}
+      {{ side('/portal/profile', 'Profile & settings') }}
+    {% else %}
+      <div class="side-label">Account</div>
+      {{ side('/portal/status', 'Application status') }}
+      {{ side('/portal/profile', 'Profile') }}
+      {{ side('/portal/notifications', 'Notifications', unread) }}
+    {% endif %}
+    {% if can('admin.access') %}
+      <div class="side-label">Control centre</div>
+      {{ side('/admin', 'Overview', exact=true) }}
+      {% if can('members.review') %}{{ side('/admin/members', 'Members') }}{% endif %}
+      {% if can('projects.manage_any') %}{{ side('/admin/projects', 'Research projects') }}{% endif %}
+      {% if can('opportunities.manage') %}{{ side('/admin/opportunities', 'Opportunities') }}{% endif %}
+      {% if can('publications.manage') %}{{ side('/admin/publications', 'Publications') }}{% endif %}
+      {% if can('documents.manage') %}{{ side('/admin/documents', 'Documents') }}{% endif %}
+      {% if can('access.review') %}{{ side('/admin/access-requests', 'Access requests') }}{% endif %}
+      {% if can('messages.view') %}{{ side('/admin/messages', 'Messages') }}{% endif %}
+      {% if can('moderation') %}{{ side('/admin/moderation', 'Moderation') }}{% endif %}
+      {% if can('notifications.broadcast') %}{{ side('/admin/notifications', 'Announcements') }}{% endif %}
+      {% if can('github.manage') %}{{ side('/admin/github', 'GitHub') }}{% endif %}
+      {% if can('content.manage') %}{{ side('/admin/portfolio', 'Portfolio pages') }}{{ side('/admin/content', 'Site content') }}{% endif %}
+      {% if can('audit.view') %}{{ side('/admin/audit', 'Audit log') }}{% endif %}
+    {% endif %}
+    <div class="side-foot">
+      <div class="side-user">{{ forms.avatar(user) }}<span><strong>{{ user.full_name }}</strong><br><span class="muted small">{{ user.role | role }}</span></span></div>
+      <a class="side-link" href="/">View public site</a>
+      <form method="post" action="/logout">{{ forms.csrf(csrfToken) }}<button class="side-link btn-link" type="submit">Sign out</button></form>
+    </div>
+  </aside>
+  <div>
+    <header class="topbar">
+      <button class="menu-toggle" type="button" data-menu-toggle="sidebar-open" aria-controls="sidebar" aria-expanded="false"><span></span><span class="visually-hidden">Navigation</span></button>
+      <h1>{{ title }}</h1>
+      <div class="right">{% block actions %}{% endblock %}</div>
+    </header>
+    <main id="main" class="app-main" tabindex="-1">
+      <div class="inner">
+        {% if flash %}<div class="flash flash-{{ flash.type }}" role="{{ 'alert' if flash.type == 'error' else 'status' }}"><span>{{ flash.message }}</span><button type="button" data-dismiss aria-label="Dismiss">×</button></div>{% endif %}
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

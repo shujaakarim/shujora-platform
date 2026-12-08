@@ -1,0 +1,27 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Moderation' %}
+{% block content %}
+<section class="panel">
+  <h2>Reports</h2>
+  <ul class="list">
+  {% for r in reports %}
+    <li>
+      <div class="flex between"><span>{{ forms.badge(r.status) }} <strong>{{ r.target_type }}</strong> reported by {{ r.reporter or 'former member' }} · <span class="small muted">{{ r.created_at | date('long') }}</span></span></div>
+      <p class="small">{{ r.reason }}</p>
+      {% if r.post %}<blockquote class="small muted">{{ r.post.title or 'Reply' }} — {{ r.post.body | truncate(200) }}<br>by {{ r.post.full_name }} in <a href="/workspace/{{ r.post.slug }}/discussion#post-{{ r.post.parent_id or r.post.id }}">{{ r.post.project_title }}</a>{% if r.post.deleted_at %} · <em>removed</em>{% endif %}</blockquote>{% endif %}
+      {% if r.target_user %}<p class="small">Profile: <a href="/admin/members/{{ r.target_user.id }}">{{ r.target_user.full_name }}</a></p>{% endif %}
+      {% if r.status == 'open' %}<div class="flex">
+        {% if r.post and not r.post.deleted_at %}<form method="post" action="/admin/posts/{{ r.post.id }}/delete" data-confirm="Remove this post?">{{ forms.csrf(csrfToken) }}<button class="btn btn-danger btn-sm" type="submit">Remove post</button></form>{% endif %}
+        <form method="post" action="/admin/reports/{{ r.id }}/resolve">{{ forms.csrf(csrfToken) }}<button class="btn btn-sm" type="submit">Mark resolved</button></form>
+        <form method="post" action="/admin/reports/{{ r.id }}/dismiss">{{ forms.csrf(csrfToken) }}<button class="btn btn-ghost btn-sm" type="submit">Dismiss</button></form>
+      </div>{% endif %}
+    </li>
+  {% else %}<li class="muted">No reports.</li>{% endfor %}
+  </ul>
+</section>
+<section class="panel">
+  <h2>Recent posts across workspaces</h2>
+  <div class="table-wrap"><table class="data"><tbody>{% for p in posts %}<tr><td class="small">{{ p.created_at | date }}</td><td>{{ p.full_name }}</td><td><a href="/workspace/{{ p.slug }}/discussion">{{ p.project_title }}</a></td><td class="small">{{ (p.title or p.body) | truncate(80) }}{% if p.deleted_at %} <em>(removed)</em>{% endif %}</td>
+    <td>{% if not p.deleted_at %}<form method="post" action="/admin/posts/{{ p.id }}/delete" data-confirm="Remove this post?">{{ forms.csrf(csrfToken) }}<button class="btn-link small" type="submit">Remove</button></form>{% endif %}</td></tr>{% else %}<tr><td class="muted">No posts.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

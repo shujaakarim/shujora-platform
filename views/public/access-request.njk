@@ -1,0 +1,20 @@
+{% extends "layouts/base.njk" %}
+{% import "macros/forms.njk" as forms %}
+{% set title = 'Request access' %}
+{% set noindex = true %}
+{% block main %}
+<section class="page-hero"><div class="wrap-narrow"><nav class="crumbs"><a href="/documents">Research materials</a><span>/</span><span>Request</span></nav><h1>Request access</h1><p class="lead">{{ doc.title }}</p></div></section>
+<section class="section-tight">
+  <div class="wrap-narrow">
+    {% if doc.license_note %}<p class="note note-info">{{ doc.license_note }}</p>{% endif %}
+    <form class="form card mt-1" method="post" action="/documents/{{ doc.id }}/request" novalidate>
+      {{ forms.csrf(csrfToken) }}
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="form-row">{{ forms.field('name', 'Name', values, errors, required=true) }}{{ forms.field('email', 'Email', values, errors, type='email', required=true) }}</div>
+      {{ forms.textarea('reason', 'Reason for access', values, errors, required=true, hint='Who you are and how you will use this material (20+ characters).', maxlength=2000) }}
+      <p class="small muted">If approved, you will receive a personal link that expires and allows a limited number of downloads. Please do not redistribute.</p>
+      <div><button class="btn btn-accent" type="submit">Submit request</button></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

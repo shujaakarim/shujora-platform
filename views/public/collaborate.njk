@@ -1,0 +1,44 @@
+{% extends "layouts/base.njk" %}
+{% set title = 'Collaborate' %}
+{% set darkHeader = true %}
+{% set description = 'Join SHUJORA Labs, a volunteer research community on trustworthy AI. How membership, opportunities and authorship work.' %}
+{% block main %}
+<section class="page-hero dark">
+  <div class="wrap">
+    <p class="eyebrow">Collaborate</p>
+    <h1>A small research community, built on trust.</h1>
+    <p class="lead muted">{{ site.tagline }}</p>
+    <div class="btn-row mt-1"><a class="btn btn-accent" href="/register">Apply to join <span class="arrow">→</span></a><a class="btn btn-ghost" href="/contact?kind=collaboration">Ask a question</a></div>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap split">
+    <div class="prose">{{ page.body_md | md }}</div>
+    <aside class="card">
+      <p class="eyebrow">Membership flow</p>
+      <ol class="list small">
+        <li><strong>Register</strong> — profile, interests, skills, photo, optional CV.</li>
+        <li><strong>Verify email</strong> — confirms your address only.</li>
+        <li><strong>Administrator review</strong> — every member is approved by a person.</li>
+        <li><strong>Collaborate</strong> — apply to opportunities, join workspaces.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap">
+    <h2>Open research opportunities</h2>
+    {% if opps.length %}
+    <div class="grid grid-2">
+      {% for o in opps %}
+      <a class="card project-card" href="/opportunities/{{ o.slug }}"><div class="pc-top"><span>{{ o.domain or 'Research' }}</span><span>{% if o.deadline %}Deadline {{ o.deadline }}{% endif %}</span></div><h3>{{ o.title }}</h3><p>{{ o.description | truncate(180) }}</p><div class="pc-foot"><span class="small muted">{{ o.positions }} position{{ 's' if o.positions != 1 }}</span><span class="go" aria-hidden="true">→</span></div></a>
+      {% endfor %}
+    </div>
+    {% else %}<p class="empty">There are no open opportunities right now. Register to be notified when new ones are published.</p>{% endif %}
+    {% if projects.length %}
+    <h2 class="mt-2">Public research projects</h2>
+    <ul class="list">{% for p in projects %}<li><strong>{{ p.title }}</strong> <span class="badge badge-{{ p.status }}">{{ p.status }}</span><br><span class="muted small">{{ p.summary }}</span></li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

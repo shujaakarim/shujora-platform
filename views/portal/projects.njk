@@ -1,0 +1,23 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Projects' %}
+{% block content %}
+<section class="panel">
+  <h2>My project workspaces</h2>
+  <div class="grid grid-2">
+  {% for p in mine %}
+    <a class="panel project-card mb-0" href="/workspace/{{ p.slug }}"><div class="pc-top"><span>{{ p.visibility }}</span>{{ forms.badge(p.status) }}</div><h3>{{ p.title }}</h3><p>{{ p.summary }}</p><progress max="100" value="{{ p.progress }}" aria-label="Progress"></progress><div class="small muted">{{ p.progress }}% · {{ 'Lead' if p.project_role == 'lead' else 'Member' }}</div></a>
+  {% else %}<p class="muted">You are not part of a project yet.</p>{% endfor %}
+  </div>
+</section>
+<section class="panel">
+  <h2>Projects accepting members</h2>
+  {% for p in open %}
+    <div class="flex between"><span><strong>{{ p.title }}</strong><br><span class="small muted">{{ p.summary }}</span></span>{% if p.req_status %}{{ forms.badge(p.req_status, 'Request ' + p.req_status) }}{% endif %}</div>
+    {% if p.req_status != 'pending' %}
+    <details class="inline mt-1"><summary>Request to join</summary>
+      <form class="form" method="post" action="/portal/projects/{{ p.id }}/request">{{ forms.csrf(csrfToken) }}{{ forms.textarea('message', 'What would you contribute?', {}, {}, required=true, rows=3, maxlength=2000) }}<div><button class="btn btn-sm" type="submit">Send request</button></div></form>
+    </details>{% endif %}
+    {% if not loop.last %}<hr class="rule">{% endif %}
+  {% else %}<p class="muted">No projects are accepting join requests right now.</p>{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "layouts/base.njk" %}
+{% import "macros/forms.njk" as forms %}
+{% set title = 'Contact' %}
+{% set description = 'Contact Shujaat Karim for research collaboration, opportunities or questions.' %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Contact</p>
+    <h1>Start a conversation.</h1>
+    <p class="lead">Research collaboration, internships, questions about a project — messages go straight to my inbox and are answered by email.</p>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap split split-wide">
+    <form class="form card" method="post" action="/contact" novalidate>
+      {{ forms.csrf(csrfToken) }}
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="form-row">
+        {{ forms.field('name', 'Your name', values, errors, required=true, attrs='autocomplete="name" maxlength="120"') }}
+        {{ forms.field('email', 'Email', values, errors, type='email', required=true, attrs='autocomplete="email"') }}
+      </div>
+      {{ forms.select('kind', 'Enquiry type', [['general', 'General question'], ['collaboration', 'Research collaboration'], ['research', 'About my research'], ['opportunity', 'Internship or job opportunity']], values.kind, errors, required=true) }}
+      {{ forms.field('subject', 'Subject', values, errors, required=true, attrs='maxlength="160"') }}
+      {{ forms.textarea('message', 'Message', values, errors, required=true, rows=7, maxlength=5000) }}
+      <p class="small muted">Your message is stored securely and used only to reply. See the <a href="/privacy">privacy policy</a>.</p>
+      <div><button class="btn btn-accent" type="submit">Send message <span class="arrow">→</span></button></div>
+    </form>
+    <dl class="facts">
+      <div><dt>Email</dt><dd><a href="mailto:{{ site.contact_email or profile.email }}">{{ site.contact_email or profile.email }}</a></dd></div>
+      <div><dt>LinkedIn</dt><dd><a href="{{ profile.linkedin }}" rel="noopener">{{ profile.linkedin | host }}</a></dd></div>
+      <div><dt>GitHub</dt><dd><a href="{{ profile.github }}" rel="noopener">github.com/shujaakarim</a></dd></div>
+      <div><dt>Location</dt><dd>{{ profile.location }}</dd></div>
+      <div><dt>Response</dt><dd class="muted small">Usually within a few days.</dd></div>
+    </dl>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+<svg class="diagram{% if light %} light{% endif %}" viewBox="0 0 560 360" role="img" aria-labelledby="acrc-d-t acrc-d-d">
+  <title id="acrc-d-t">ACRC framework overview</title>
+  <desc id="acrc-d-d">A query and retrieved passages feed three signals — noise profile, entropy shift and parametric confidence — into a controller that sets how much a frozen language model relies on the retrieved context.</desc>
+  <g class="node"><rect x="10" y="40" width="130" height="54" rx="10"/><text x="75" y="64" text-anchor="middle">Query</text><text class="lbl" x="75" y="81" text-anchor="middle">INPUT</text></g>
+  <g class="node"><rect x="10" y="236" width="130" height="54" rx="10"/><text x="75" y="260" text-anchor="middle">Retrieved passages</text><text class="lbl" x="75" y="277" text-anchor="middle">NOISY CONTEXT</text></g>
+  <g class="node"><rect x="206" y="20" width="150" height="54" rx="10"/><text x="281" y="44" text-anchor="middle">Parametric confidence</text><text class="lbl" x="281" y="61" text-anchor="middle">γ(q)</text></g>
+  <g class="node"><rect x="206" y="138" width="150" height="54" rx="10"/><text x="281" y="162" text-anchor="middle">Entropy shift</text><text class="lbl" x="281" y="179" text-anchor="middle">ΔH</text></g>
+  <g class="node"><rect x="206" y="256" width="150" height="54" rx="10"/><text x="281" y="280" text-anchor="middle">Noise profile</text><text class="lbl" x="281" y="297" text-anchor="middle">τ</text></g>
+  <g class="node core"><rect x="410" y="122" width="140" height="86" rx="12"/><text x="480" y="156" text-anchor="middle">Reliance controller</text><text class="lbl" x="480" y="174" text-anchor="middle">α — HOW MUCH TO</text><text class="lbl" x="480" y="188" text-anchor="middle">TRUST CONTEXT</text></g>
+  <path class="flow" d="M140 67 C175 67 175 47 206 47"/>
+  <path class="flow" d="M140 67 C175 67 175 165 206 165"/>
+  <path class="flow" d="M140 263 C175 263 175 165 206 165"/>
+  <path class="flow" d="M140 263 C175 263 175 283 206 283"/>
+  <path class="flow flow-accent" d="M356 47 C390 47 380 150 410 150"/>
+  <path class="flow flow-accent" d="M356 165 L410 165"/>
+  <path class="flow flow-accent" d="M356 283 C390 283 380 180 410 180"/>
+  <text class="lbl" x="480" y="236" text-anchor="middle">FROZEN GENERATOR LLM</text>
+  <path class="flow" d="M480 208 L480 224"/>
+</svg>

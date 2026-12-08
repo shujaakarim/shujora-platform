@@ -1,0 +1,35 @@
+{% extends "layouts/base.njk" %}
+{% set title = 'Experience' %}
+{% set description = 'Professional timeline of Shujaat Karim: AI, machine learning and data science internships and training, with verifiable certificates.' %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Experience</p>
+    <h1>Internships, training and study.</h1>
+    <p class="lead">Each role links to its certificate or evidence document.</p>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap">
+    <ol class="timeline">
+      {% for x in profile.experience %}
+      <li class="{{ 'current' if x.current }}" data-reveal>
+        <div class="when">{{ x.period }}{% if x.current %}<br><span class="badge badge-active">Current</span>{% endif %}</div>
+        <div>
+          <h3>{{ x.title }}</h3>
+          <p class="org">{{ x.org }} · {{ x.place }}</p>
+          <ul>{% for pt in x.points %}<li>{{ pt }}</li>{% endfor %}</ul>
+          {% if x.evidence %}<a class="link-arrow small" href="{{ x.evidence.url }}" rel="noopener">{{ x.evidence.label }}</a>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+      {% for e in profile.education %}
+      <li data-reveal>
+        <div class="when">{{ e.period }}</div>
+        <div><h3>{{ e.degree }}</h3><p class="org">{{ e.institution }}</p><ul><li>GPA {{ e.gpa }}</li><li>Research focus: {{ e.focus }}</li></ul></div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endblock %}

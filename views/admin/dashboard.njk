@@ -1,0 +1,28 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Control centre' %}
+{% block content %}
+<div class="kpis">
+  {% for k in [['pending', 'Members awaiting approval', '/admin/members?status=pending_approval'], ['members', 'Approved members', '/admin/members?status=approved'], ['projects', 'Research projects', '/admin/projects'], ['openOpps', 'Open opportunities', '/admin/opportunities'], ['applications', 'Applications to review', '/admin/opportunities'], ['accessRequests', 'Document access requests', '/admin/access-requests'], ['pubsPending', 'Publication submissions', '/admin/publications'], ['messages', 'New messages', '/admin/messages?status=new'], ['reports', 'Open reports', '/admin/moderation']] %}
+  <a class="kpi{% if stats[k[0]] and k[0] in ['pending', 'applications', 'accessRequests', 'reports', 'messages', 'pubsPending'] %} attn{% endif %}" href="{{ k[2] }}"><strong>{{ stats[k[0]] }}</strong><span>{{ k[1] }}</span></a>
+  {% endfor %}
+</div>
+<div class="cols">
+  <section class="panel">
+    <div class="panel-head"><h2>Applications awaiting review</h2><a class="small" href="/admin/members?status=pending_approval">All</a></div>
+    <ul class="list">{% for m in pending %}<li class="flex between"><span><a href="/admin/members/{{ m.id }}">{{ m.full_name }}</a><br><span class="small muted">{{ m.organization }} · {{ m.country }}</span></span><span class="small muted">{{ m.created_at | date }}</span></li>{% else %}<li class="muted">Nothing waiting.</li>{% endfor %}</ul>
+  </section>
+  <section class="panel">
+    <h2>GitHub integration</h2>
+    <dl class="dl small"><dt>Last sync</dt><dd>{{ gh.lastSync | date('long') if gh.lastSync else 'Never (showing seeded data)' }}</dd>
+      {% if gh.lastError %}<dt>Last error</dt><dd>{{ gh.lastError }}</dd>{% endif %}
+      {% if gh.rateRemaining %}<dt>Rate limit left</dt><dd>{{ gh.rateRemaining }}</dd>{% endif %}</dl>
+    <a class="btn btn-ghost btn-sm mt-1" href="/admin/github">Manage repositories</a>
+  </section>
+</div>
+{% if recent.length %}
+<section class="panel">
+  <div class="panel-head"><h2>Recent administrative activity</h2><a class="small" href="/admin/audit">Audit log</a></div>
+  <div class="table-wrap"><table class="data"><tbody>{% for a in recent %}<tr><td class="small">{{ a.created_at | date('long') }}</td><td>{{ a.full_name or 'System' }}</td><td><code class="k">{{ a.action }}</code></td><td class="small muted">{{ a.target_type }} {{ a.target_id or '' }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+{% endblock %}

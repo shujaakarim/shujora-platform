@@ -1,0 +1,33 @@
+{% extends "layouts/base.njk" %}
+{% import "macros/forms.njk" as forms %}
+{% set title = 'Publications' %}
+{% set description = 'Publications and research outputs of Shujaat Karim with their real status: published, under review, submitted, preprint or in progress.' %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Publications</p>
+    <h1>Research outputs.</h1>
+    <p class="lead">Status labels are exact: a preprint is not peer reviewed, and work in progress is never presented as published.</p>
+    <div class="tags mt-1">{% for s in ['published', 'under_review', 'submitted', 'preprint', 'in_progress'] %}{{ forms.badge(s) }} {% endfor %}</div>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap">
+    {% for pub in pubs %}
+    <article class="pub" id="pub-{{ pub.id }}" data-reveal>
+      <div>{{ forms.badge(pub.status) }}<div class="meta mt-1">{{ pub.year or '' }}</div></div>
+      <div>
+        <h3>{{ pub.title }}</h3>
+        <p class="authors">{{ pub.authors }}</p>
+        <p class="meta">{{ pub.venue }}{% if pub.doi %} · DOI <a href="https://doi.org/{{ pub.doi }}" rel="noopener">{{ pub.doi }}</a>{% endif %}</p>
+        {% if pub.abstract %}<p class="muted small mt-1">{{ pub.abstract }}</p>{% endif %}
+        <div class="btn-row mt-1">
+          {% if pub.url %}<a class="btn btn-ghost btn-sm" href="{{ pub.url }}" rel="noopener">Read ↗</a>{% endif %}
+          <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ pub.authors }} ({{ pub.year }}). {{ pub.title }}. {{ pub.venue }}.{% if pub.doi %} https://doi.org/{{ pub.doi }}{% endif %}">Copy citation</button>
+        </div>
+      </div>
+    </article>
+    {% else %}<p class="empty">No publications listed yet.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

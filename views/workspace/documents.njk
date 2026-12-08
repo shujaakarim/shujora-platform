@@ -1,0 +1,35 @@
+{% extends "layouts/app.njk" %}
+{% set title = p.title %}
+{% block content %}
+{% include "workspace/_tabs.njk" %}
+<section class="panel">
+  <details class="inline"><summary>+ Upload a document</summary>
+    <form class="form" method="post" action="/workspace/{{ p.slug }}/documents" enctype="multipart/form-data">{{ forms.csrf(csrfToken) }}
+      {{ forms.field('title', 'Title', {}, {}, required=true) }}
+      {{ forms.textarea('description', 'Description', {}, {}, rows=2) }}
+      {{ forms.select('kind', 'Type', [['document', 'Research document'], ['manuscript', 'Manuscript'], ['resource', 'Project resource']], 'document', {}) }}
+      <div class="field"><label for="f-file">File</label><input id="f-file" type="file" name="file" required><span class="hint">PDF, DOCX, PPTX, XLSX or plain text · 25 MB max. Visible only to this team and administrators.</span></div>
+      <div><button class="btn btn-accent btn-sm" type="submit">Upload</button></div>
+    </form>
+  </details>
+</section>
+{% for d in docs %}
+<section class="panel">
+  <div class="panel-head"><h2>{{ d.title }}</h2><span class="small muted">v{{ d.versions[0].version if d.versions.length else 1 }} · {{ d.access }}</span></div>
+  {% if d.description %}<p class="small muted">{{ d.description }}</p>{% endif %}
+  <div class="table-wrap"><table class="data"><thead><tr><th>Version</th><th>File</th><th>Uploaded by</th><th>Date</th><th>Note</th><th></th></tr></thead><tbody>
+    {% for v in d.versions %}<tr><td>v{{ v.version }}{% if v.id == d.current_version_id %} <span class="badge badge-approved">current</span>{% endif %}</td><td class="small">{{ v.original_name }} <span class="muted">({{ (v.size / 1024) | round(0) }} KB)</span></td><td>{{ v.uploader }}</td><td>{{ v.created_at | date }}</td><td class="small">{{ v.change_note or '' }}</td><td><a href="/workspace/{{ p.slug }}/documents/{{ d.id }}/versions/{{ v.id }}">Download</a></td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="flex mt-1">
+    <details class="inline"><summary>Upload new version</summary>
+      <form class="form" method="post" action="/workspace/{{ p.slug }}/documents/{{ d.id }}/versions" enctype="multipart/form-data">{{ forms.csrf(csrfToken) }}
+        <div class="field"><label for="f-v{{ d.id }}">File</label><input id="f-v{{ d.id }}" type="file" name="file" required></div>
+        {{ forms.field('change_note', 'What changed?', {}, {}) }}
+        <div><button class="btn btn-sm" type="submit">Upload version</button></div>
+      </form>
+    </details>
+    {% if isLead %}<form method="post" action="/workspace/{{ p.slug }}/documents/{{ d.id }}/delete" data-confirm="Remove this document and its versions from the workspace?">{{ forms.csrf(csrfToken) }}<button class="btn-link small" type="submit">Remove</button></form>{% endif %}
+  </div>
+</section>
+{% else %}<p class="empty">No documents yet.</p>{% endfor %}
+{% endblock %}

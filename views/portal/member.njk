@@ -1,0 +1,25 @@
+{% extends "layouts/app.njk" %}
+{% set title = m.full_name %}
+{% block content %}
+<div class="cols">
+  <section class="panel">
+    <div class="flex">{{ forms.avatar(m, 'avatar-lg') }}<div><h2 class="mt-0">{{ m.full_name }}</h2><p class="muted mb-0">{{ m.position }} · {{ m.organization }} · {{ m.country }}</p><span class="badge">{{ m.role | role }}</span></div></div>
+    <hr class="rule">
+    <div class="prose"><p>{{ m.bio }}</p></div>
+    <h3>Research interests</h3><div class="tags">{% for i in m.research_interests | lines %}<span class="tag">{{ i }}</span>{% endfor %}</div>
+    <h3 class="mt-1">Skills</h3><div class="tags">{% for i in m.skills | lines %}<span class="tag">{{ i }}</span>{% endfor %}</div>
+    <p class="mt-1">{% if m.linkedin_url %}<a href="{{ m.linkedin_url }}" rel="noopener nofollow">LinkedIn ↗</a> {% endif %}{% if m.portfolio_url %}<a href="{{ m.portfolio_url }}" rel="noopener nofollow">Portfolio ↗</a>{% endif %}</p>
+  </section>
+  <div>
+    <section class="panel"><h2>Projects</h2><ul class="list">{% for p in projects %}<li>{{ p.title }} {% if p.project_role == 'lead' %}<span class="badge">Lead</span>{% endif %}</li>{% else %}<li class="muted">No shared or public projects.</li>{% endfor %}</ul></section>
+    {% if m.id != user.id %}
+    <section class="panel">
+      <details class="inline"><summary>Report this profile</summary>
+        <form class="form" method="post" action="/portal/report">{{ forms.csrf(csrfToken) }}<input type="hidden" name="target_type" value="user"><input type="hidden" name="target_id" value="{{ m.id }}"><input type="hidden" name="back" value="/portal/members/{{ m.id }}">
+          {{ forms.textarea('reason', 'What is wrong?', {}, {}, required=true, rows=3) }}<div><button class="btn btn-sm" type="submit">Send report</button></div></form>
+      </details>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

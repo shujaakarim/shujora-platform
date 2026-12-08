@@ -1,0 +1,12 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Audit log' %}
+{% block content %}
+<form class="filters" method="get"><label class="visually-hidden" for="a">Action prefix</label><input id="a" type="search" name="action" value="{{ action }}" placeholder="Filter by action, e.g. user. or access."><button class="btn btn-sm" type="submit">Filter</button></form>
+<section class="panel"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th><th>IP</th></tr></thead>
+  <tbody>{% for a in rows %}<tr><td class="small">{{ a.created_at }}</td><td>{{ a.full_name or 'System / visitor' }}</td><td><code class="k">{{ a.action }}</code></td><td class="small">{{ a.target_type or '' }} {{ a.target_id or '' }}</td><td class="small mono">{{ a.details or '' }}</td><td class="small">{{ a.ip or '' }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No entries.</td></tr>{% endfor %}</tbody>
+</table></div>
+<div class="flex between mt-1">{% if page > 1 %}<a href="?page={{ page - 1 }}&action={{ action | urlencode }}">← Newer</a>{% else %}<span></span>{% endif %}{% if rows.length == 100 %}<a href="?page={{ page + 1 }}&action={{ action | urlencode }}">Older →</a>{% endif %}</div>
+</section>
+{% endblock %}

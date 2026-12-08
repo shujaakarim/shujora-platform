@@ -1,0 +1,16 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'My applications' %}
+{% block content %}
+<section class="panel">
+  <h2>Opportunity applications</h2>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Opportunity</th><th>Submitted</th><th>Status</th><th>Decision note</th><th></th></tr></thead><tbody>
+  {% for a in apps %}<tr><td><a href="/opportunities/{{ a.slug }}">{{ a.title }}</a></td><td>{{ a.created_at | date }}</td><td>{{ forms.badge(a.status) }}</td><td class="small">{{ a.decision_note or '' }}</td>
+    <td>{% if a.status == 'submitted' %}<form method="post" action="/portal/applications/{{ a.id }}/withdraw" data-confirm="Withdraw this application?">{{ forms.csrf(csrfToken) }}<button class="btn-link" type="submit">Withdraw</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No applications yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section class="panel">
+  <h2>Project join requests</h2>
+  <ul class="list">{% for r in requests %}<li class="flex between"><span>{{ r.title }}<br><span class="small muted">{{ r.created_at | date }}</span></span>{{ forms.badge(r.status) }}</li>{% else %}<li class="muted">No join requests.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

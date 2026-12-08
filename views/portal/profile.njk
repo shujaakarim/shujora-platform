@@ -1,0 +1,59 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Profile & settings' %}
+{% block content %}
+<div class="cols">
+  <section class="panel">
+    <h2>Public profile</h2>
+    {% if errors.upload %}<div class="flash flash-error" role="alert">{{ errors.upload }}</div>{% endif %}
+    <form class="form" method="post" action="/portal/profile" enctype="multipart/form-data" novalidate>
+      {{ forms.csrf(csrfToken) }}
+      <div class="flex">{{ forms.avatar(values, 'avatar-lg') }}<div class="field"><label for="f-photo">Change photograph</label><input id="f-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp"><span class="hint">JPG, PNG or WebP · 3 MB max</span></div></div>
+      {{ forms.field('full_name', 'Full name', values, errors, required=true) }}
+      <div class="form-row">{{ forms.field('country', 'Country', values, errors, required=true) }}{{ forms.field('organization', 'University or organisation', values, errors, required=true) }}</div>
+      {{ forms.field('position', 'Academic or professional role', values, errors, required=true) }}
+      {{ forms.textarea('research_interests', 'Research interests', values, errors, required=true, rows=2) }}
+      {{ forms.textarea('skills', 'Technical skills', values, errors, required=true, rows=2) }}
+      {{ forms.textarea('bio', 'Biography', values, errors, required=true, rows=5, maxlength=2000) }}
+      <div class="form-row">{{ forms.field('linkedin_url', 'LinkedIn URL', values, errors, type='url') }}{{ forms.field('portfolio_url', 'Portfolio URL', values, errors, type='url') }}</div>
+      <div class="field"><label for="f-cv">CV (PDF or DOCX, 5 MB max)</label><input id="f-cv" type="file" name="cv" accept="application/pdf,.docx">
+        {% if values.cv_file_id %}<span class="hint">A CV is on file. <a href="/portal/cv">Download</a></span>{% endif %}</div>
+      <div><button class="btn btn-accent" type="submit">Save profile</button></div>
+    </form>
+    {% if values.cv_file_id %}<form method="post" action="/portal/profile/remove-cv" data-confirm="Remove your CV from the platform?" class="mt-1">{{ forms.csrf(csrfToken) }}<button class="btn-link" type="submit">Remove CV</button></form>{% endif %}
+  </section>
+  <div>
+    <section class="panel" id="preferences">
+      <h2>Preferences</h2>
+      <form class="form" method="post" action="/portal/preferences">{{ forms.csrf(csrfToken) }}
+        <label class="check"><input type="checkbox" name="email_notifications" {% if values.email_notifications %}checked{% endif %}> Email me about notifications</label>
+        <label class="check"><input type="checkbox" name="directory_visible" {% if values.directory_visible %}checked{% endif %}> Show my profile in the member directory</label>
+        <div><button class="btn btn-sm" type="submit">Save preferences</button></div>
+      </form>
+    </section>
+    <section class="panel" id="security">
+      <h2>Change password</h2>
+      <form class="form" method="post" action="/portal/password">{{ forms.csrf(csrfToken) }}
+        {{ forms.field('current_password', 'Current password', {}, {}, type='password', required=true, attrs='autocomplete="current-password"') }}
+        {{ forms.field('password', 'New password', {}, {}, type='password', required=true, attrs='autocomplete="new-password"') }}
+        {{ forms.field('password_confirm', 'Confirm new password', {}, {}, type='password', required=true, attrs='autocomplete="new-password"') }}
+        <div><button class="btn btn-sm" type="submit">Update password</button></div>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Account</h2>
+      <dl class="dl"><dt>Email</dt><dd>{{ values.email }}</dd><dt>Role</dt><dd>{{ values.role | role }}</dd><dt>Status</dt><dd>{{ values.status | statuslabel }}</dd><dt>Member since</dt><dd>{{ values.created_at | date }}</dd></dl>
+    </section>
+    {% if not values.is_owner %}
+    <section class="panel danger-zone">
+      <h2>Deactivate account</h2>
+      <p class="small muted">Your profile will be hidden and you will be signed out. An administrator can restore it.</p>
+      <form class="form" method="post" action="/portal/deactivate" data-confirm="Deactivate your account? You will be signed out immediately.">{{ forms.csrf(csrfToken) }}
+        {{ forms.field('confirm', 'Type DEACTIVATE', {}, {}, required=true) }}
+        {{ forms.field('password', 'Password', {}, {}, type='password', required=true) }}
+        <div><button class="btn btn-danger btn-sm" type="submit">Deactivate</button></div>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

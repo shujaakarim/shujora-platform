@@ -1,0 +1,37 @@
+{% extends "layouts/base.njk" %}
+{% import "macros/forms.njk" as forms %}
+{% set title = 'ACRC research' %}
+{% set darkHeader = true %}
+{% set ogType = 'article' %}
+{% set description = 'ACRC: Adaptive Context Reliance Control in Noisy Retrieval-Augmented Generation — ongoing research by Shujaat Karim at FUUAST. Motivation, research questions, approach and status.' %}
+{% block jsonld %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ResearchProject","name":"ACRC: Adaptive Context Reliance Control in Noisy Retrieval-Augmented Generation","description":"Ongoing research on adapting how much retrieval-augmented language models rely on noisy retrieved context.","member":{"@type":"Person","name":"Shujaat Karim"},"parentOrganization":{"@type":"CollegeOrUniversity","name":"Federal Urdu University of Arts, Science & Technology"}}</script>
+{% endblock %}
+{% block main %}
+<section class="page-hero dark">
+  <div class="wrap feature">
+    <div>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/research">Research</a><span>/</span><span>ACRC</span></nav>
+      <p class="eyebrow">Ongoing research · Final Year Project</p>
+      <h1>{{ page.title }}</h1>
+      <p class="muted"><span class="status-dot" aria-hidden="true"></span>In progress. Results will be published only after verification.</p>
+    </div>
+    <div data-parallax="30">{% include "partials/acrc-diagram.njk" %}</div>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap split">
+    <article class="prose">{{ page.body_md | md }}</article>
+    <aside>
+      <dl class="facts">
+        <div><dt>Status</dt><dd>{{ forms.badge('in_progress', 'In progress') }}</dd></div>
+        <div><dt>Setting</dt><dd>Final Year Project, Dept. of Computer Science, FUUAST Islamabad</dd></div>
+        <div><dt>Generator</dt><dd>Frozen LLM (no fine-tuning)</dd></div>
+        <div><dt>Signals</dt><dd>Entropy shift · parametric confidence · noise profile</dd></div>
+        {% for p in pubs %}<div><dt>Defined in</dt><dd><a href="{{ p.url }}" rel="noopener">{{ p.venue }}</a><br><span class="small muted">DOI {{ p.doi }}</span></dd></div>{% endfor %}
+        <div><dt>Collaborate</dt><dd><a href="/contact?kind=research">Discuss this research</a></dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
+{% endblock %}

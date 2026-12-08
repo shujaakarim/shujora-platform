@@ -1,0 +1,24 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Publication submissions' %}
+{% block content %}
+<div class="cols">
+  <section class="panel">
+    <h2>Submit a publication for review</h2>
+    <p class="small muted">Submissions are verified by an administrator before they can appear publicly. Choose the status honestly — unfinished work is never shown as published.</p>
+    <form class="form" method="post" action="/portal/publications" novalidate>{{ forms.csrf(csrfToken) }}
+      {{ forms.field('title', 'Title', values, errors, required=true) }}
+      {{ forms.field('authors', 'Authors (in order)', values, errors, required=true) }}
+      <div class="form-row">{{ forms.field('venue', 'Venue', values, errors) }}{{ forms.field('year', 'Year', values, errors, type='number') }}</div>
+      {{ forms.select('status', 'Status', [['in_progress', 'In progress'], ['submitted', 'Submitted'], ['under_review', 'Under review'], ['preprint', 'Preprint'], ['published', 'Published']], values.status, errors, required=true) }}
+      <div class="form-row">{{ forms.field('doi', 'DOI', values, errors) }}{{ forms.field('url', 'URL', values, errors, type='url') }}</div>
+      {% if projects.length %}{{ forms.select('project_id', 'Related project', [['', '— none —']].concat(projects | opts('id', 'title')), values.project_id, errors) }}{% endif %}
+      {{ forms.textarea('abstract', 'Abstract', values, errors, rows=5, maxlength=4000) }}
+      <div><button class="btn btn-accent" type="submit">Submit for review</button></div>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>My submissions</h2>
+    <ul class="list">{% for p in mine %}<li><strong>{{ p.title }}</strong><br><span class="small">{{ forms.badge(p.status) }} {{ forms.badge(p.review_status, 'Review: ' + p.review_status) }}</span>{% if p.review_note %}<br><span class="small muted">{{ p.review_note }}</span>{% endif %}</li>{% else %}<li class="muted">No submissions yet.</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

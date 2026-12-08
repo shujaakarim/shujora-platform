@@ -1,0 +1,15 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Apply: ' + o.title %}
+{% block content %}
+<section class="panel">
+  <p class="muted">{{ o.description | truncate(400) }}</p>
+  {% if o.required_skills %}<p class="small"><strong>Required skills:</strong> {{ o.required_skills }}</p>{% endif %}
+  <form class="form" method="post" action="/portal/opportunities/{{ o.id }}/apply" novalidate>{{ forms.csrf(csrfToken) }}
+    {{ forms.textarea('motivation', 'Motivation', values, errors, required=true, rows=6, hint='Why this opportunity, and what you would contribute (50+ characters).', maxlength=3000) }}
+    {{ forms.textarea('relevant_experience', 'Relevant experience', values, errors, rows=5, maxlength=3000) }}
+    {{ forms.field('availability', 'Availability', values, errors, placeholder='e.g. 6 hours per week until June') }}
+    <p class="small muted">Administrators will see your profile and CV (if uploaded) alongside this application.</p>
+    <div class="btn-row"><button class="btn btn-accent" type="submit">Submit application</button><a class="btn btn-ghost" href="/portal/opportunities">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

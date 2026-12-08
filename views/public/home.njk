@@ -1,0 +1,119 @@
+{% extends "layouts/base.njk" %}
+{% import "macros/forms.njk" as forms %}
+{% set darkHeader = true %}
+{% set description = 'Shujaat Karim — final-year CS student at FUUAST researching the reliability of large language models and retrieval-augmented generation. Projects, publications and the SHUJORA Labs research community.' %}
+{% block jsonld %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Shujaat Karim","jobTitle":"Computer Science student and AI researcher","affiliation":{"@type":"CollegeOrUniversity","name":"Federal Urdu University of Arts, Science & Technology"},"address":{"@type":"PostalAddress","addressRegion":"Hunza","addressCountry":"PK"},"url":"{{ baseUrl }}","sameAs":["{{ profile.github }}","{{ profile.linkedin }}"],"knowsAbout":["Artificial intelligence","Machine learning","Retrieval-augmented generation","Natural language processing","AI reliability"]}</script>
+{% endblock %}
+{% block main %}
+<section class="hero">
+  <canvas class="hero-canvas" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow" data-intro>{{ site.lab_name }} · Research portfolio</p>
+      <h1 data-intro>Making language models <em>reliable</em> when the evidence is noisy.</h1>
+      <p class="hero-lede" data-intro>I'm <strong>Shujaat Karim</strong>, a final-year Computer Science student at FUUAST, Islamabad. I research how retrieval-augmented AI should decide <strong>how much to trust</strong> what it retrieves.</p>
+      <div class="btn-row" data-intro>
+        <a class="btn btn-accent" href="/research/acrc">Current research <span class="arrow">→</span></a>
+        <a class="btn btn-ghost" href="/projects">View projects</a>
+      </div>
+    </div>
+    <aside class="hero-card" aria-label="Profile summary">
+      <div class="portrait">
+        {% if ownerPhoto %}<img src="{{ ownerPhoto }}" alt="Portrait of Shujaat Karim">{% else %}<span class="mono-avatar" aria-hidden="true">SK</span>{% endif %}
+        <div><strong>{{ profile.name }}</strong><div class="muted small">{{ profile.location }}</div></div>
+      </div>
+      <dl>
+        <dt>Now</dt><dd><span class="status-dot" aria-hidden="true"></span>Final Year Project: ACRC</dd>
+        <dt>Study</dt><dd>BS Computer Science, FUUAST · 2023–2027</dd>
+        <dt>Work</dt><dd>AI Intern, Hex Softwares (remote)</dd>
+        <dt>Focus</dt><dd>RAG reliability · NLP · ML</dd>
+      </dl>
+    </aside>
+  </div>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track">
+    {% for i in [1, 2] %}{% for t in profile.interests %}<span>{{ t }}</span>{% endfor %}{% endfor %}
+  </div></div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="stats" data-reveal>
+      <div><strong>4</strong><span>AI / ML / data internships and trainee roles since Dec 2024</span></div>
+      <div><strong>Top 25</strong><span>of 1,000+ candidates, PM Youth AI Initiative</span></div>
+      <div><strong>{{ publicCode }}</strong><span>documented projects with public source code</span></div>
+      <div><strong>{{ pubTotal }}</strong><span>research output{{ "s" if pubTotal != 1 }} listed with honest status</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section dark">
+  <div class="wrap feature">
+    <div data-reveal>
+      <p class="eyebrow">Current research · Ongoing</p>
+      <h2 class="mt-0">ACRC — Adaptive Context Reliance Control</h2>
+      <p class="muted">Retrieval-augmented generation fails quietly when retrieved passages are irrelevant or misleading. ACRC keeps the generator frozen and uses three signals to decide how strongly it should rely on the retrieved context.</p>
+      <p class="muted small">Status: implementation and evaluation in progress. No results are reported until they are verified and published.</p>
+      <a class="btn btn-light mt-1" href="/research/acrc">Read about ACRC <span class="arrow">→</span></a>
+    </div>
+    <div data-reveal="120">{% include "partials/acrc-diagram.njk" %}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div><p class="eyebrow">Research areas</p><h2>Where the work happens</h2></div>
+      <p>From robustness of large language models to classical NLP and data science, each area links to the projects and reading behind it.</p>
+    </div>
+    <ul class="area-list">
+      {% for a in areas %}
+      <li data-reveal="{{ loop.index0 * 60 }}"><a href="/research/{{ a.slug }}"><span class="code">{{ a.code }}</span><span class="t">{{ a.page.title }}</span><span aria-hidden="true">↗</span><span class="d">{{ a.page.body_md | plain | truncate(150) }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="projects">
+  <div class="wrap">
+    <div class="section-head">
+      <div><p class="eyebrow">Selected projects</p><h2>Applied work, verified from source</h2></div>
+      <p>Every description below was written from the project's actual code. Where a repository reports no metrics, none are claimed.</p>
+    </div>
+    <div class="grid grid-3">
+      {% for p in featured %}{% include "partials/project-card.njk" %}{% endfor %}
+    </div>
+    <p class="mt-2"><a class="link-arrow" href="/projects">All projects</a></p>
+  </div>
+</section>
+
+{% if repos.length %}
+<section class="section-tight">
+  <div class="wrap">
+    <div class="flex between mb-2"><div><p class="eyebrow">Open source</p><h2 class="mt-0">On GitHub</h2></div><a class="btn btn-ghost" href="https://github.com/shujaakarim" rel="noopener">@shujaakarim <span class="arrow">↗</span></a></div>
+    <div class="grid grid-3">
+      {% for r in repos %}
+      <a class="card project-card" href="{{ r.html_url }}" rel="noopener" data-reveal="{{ loop.index0 * 60 }}">
+        <div class="pc-top"><span><span class="lang-dot l-{{ (r.language or 'other') | lower | replace(' ', '-') }}"></span>{{ r.language or 'Code' }}</span>{% if r.stars is number %}<span>★ {{ r.stars }}</span>{% endif %}</div>
+        <strong class="mono">{{ r.name }}</strong>
+        <p>{{ r.description or 'No description provided.' }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">Publications</p><h2>Writing &amp; research outputs</h2></div><p>Each item shows its real status. Preprints are marked as not peer reviewed.</p></div>
+    {% for pub in pubs %}
+    <article class="pub" data-reveal>
+      <div>{{ forms.badge(pub.status) }}<div class="meta mt-1">{{ pub.year }}</div></div>
+      <div><h3>{{ pub.title }}</h3><p class="authors">{{ pub.authors }}</p><p class="meta">{{ pub.venue }}{% if pub.doi %} · DOI {{ pub.doi }}{% endif %}</p></div>
+    </article>
+    {% else %}<p class="empty">No publications listed yet.</p>{% endfor %}
+    <p class="mt-2"><a class="link-arrow" href="/publications">All publications</a></p>
+  </div>
+</section>
+{% endblock %}

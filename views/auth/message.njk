@@ -1,0 +1,21 @@
+{% extends "layouts/base.njk" %}
+{% import "macros/forms.njk" as forms %}
+{% set noindex = true %}
+{% block transitions %}{% endblock %}
+{% block main %}
+<section class="section"><div class="wrap-narrow status-hero">
+  <h1>{{ title }}</h1>
+  <p class="lead">{{ message }}</p>
+  {% if resend %}
+  <form class="form mt-2" method="post" action="/verify-email/resend">{{ forms.csrf(csrfToken) }}
+    {{ forms.field('email', 'Email', {}, {}, type='email', required=true) }}
+    <div><button class="btn" type="submit">Send a new verification link</button></div>
+  </form>
+  {% endif %}
+  <div class="btn-row mt-2 center-row">
+    {% if login %}<a class="btn btn-accent" href="/login">Sign in</a>{% endif %}
+    {% if forgot %}<a class="btn btn-accent" href="/forgot-password">Request a new link</a>{% endif %}
+    <a class="btn btn-ghost" href="/">Back to home</a>
+  </div>
+</div></section>
+{% endblock %}

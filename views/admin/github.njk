@@ -1,0 +1,24 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'GitHub repositories' %}
+{% block actions %}<form method="post" action="/admin/github/sync">{{ forms.csrf(csrfToken) }}<button class="btn btn-accent btn-sm" type="submit">Refresh from GitHub</button></form>{% endblock %}
+{% block content %}
+<section class="panel">
+  <dl class="dl small"><dt>Account</dt><dd><a href="https://github.com/shujaakarim" rel="noopener">shujaakarim</a> (public repositories only, no token required)</dd>
+    <dt>Last sync</dt><dd>{{ status.lastSync | date('long') if status.lastSync else 'Never — rows marked "seed" were added from a manual inspection' }}</dd>
+    {% if status.lastError %}<dt>Last error</dt><dd>{{ status.lastError }}</dd>{% endif %}
+    {% if status.rateRemaining %}<dt>API quota left</dt><dd>{{ status.rateRemaining }}{% if status.rateReset %} (resets {{ status.rateReset | date('long') }}){% endif %}</dd>{% endif %}</dl>
+  <p class="small muted mt-1">The server refreshes automatically on a schedule. Newly discovered repositories are stored but stay off the public site until you feature them.</p>
+</section>
+<section class="panel"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Repository</th><th>Language</th><th>★</th><th>Last push</th><th>Source</th><th>Display</th></tr></thead>
+  <tbody>{% for r in repos %}<tr>
+    <td><a href="{{ r.html_url }}" rel="noopener" class="mono">{{ r.name }}</a>{% if r.is_fork %} <span class="badge">fork</span>{% endif %}{% if r.archived %} <span class="badge">archived</span>{% endif %}<br><span class="small muted">{{ r.description or '' }}</span></td>
+    <td class="small">{{ r.language or '—' }}</td><td>{{ r.stars if r.stars is number else '—' }}</td><td class="small">{{ r.pushed_at | date if r.pushed_at else '—' }}</td><td class="small">{{ r.source }}</td>
+    <td><form class="inline-form" method="post" action="/admin/github/{{ r.id }}">{{ forms.csrf(csrfToken) }}
+      <label class="check small"><input type="checkbox" name="featured" {% if r.featured %}checked{% endif %}> Featured</label>
+      <label class="check small"><input type="checkbox" name="hidden" {% if r.hidden %}checked{% endif %}> Hidden</label>
+      <input type="number" name="sort_order" value="{{ r.sort_order }}" aria-label="Sort order" class="small">
+      <button class="btn btn-sm" type="submit">Save</button></form></td>
+  </tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

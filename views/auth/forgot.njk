@@ -1,0 +1,17 @@
+{% extends "layouts/base.njk" %}
+{% import "macros/forms.njk" as forms %}
+{% set title = 'Reset password' %}
+{% set noindex = true %}
+{% block transitions %}{% endblock %}
+{% block main %}
+<section class="section"><div class="wrap-narrow">
+  <div class="auth-card">
+    <p class="eyebrow">Account recovery</p><h1>Forgot your password?</h1>
+    <p class="muted">Enter your email and we'll send a reset link valid for one hour.</p>
+    <form class="form" method="post" action="/forgot-password">{{ forms.csrf(csrfToken) }}
+      {{ forms.field('email', 'Email', {}, {}, type='email', required=true, attrs='autocomplete="email"') }}
+      <div><button class="btn btn-accent" type="submit">Send reset link</button></div>
+    </form>
+  </div>
+</div></section>
+{% endblock %}

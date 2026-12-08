@@ -1,0 +1,33 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Edit publication' if pub.id else 'Add publication' %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="/admin/publications">← All</a>{% endblock %}
+{% block content %}
+<div class="cols">
+  <section class="panel">
+    <form class="form" method="post" action="/admin/publications/{{ pub.id or 'new' }}" novalidate>{{ forms.csrf(csrfToken) }}
+      {{ forms.field('title', 'Title', pub, errors, required=true) }}
+      {{ forms.field('authors', 'Authors (in order)', pub, errors, required=true) }}
+      <div class="form-row">{{ forms.field('venue', 'Venue', pub, errors) }}{{ forms.field('year', 'Year', pub, errors, type='number') }}</div>
+      {{ forms.select('status', 'Status', [['in_progress', 'In progress'], ['submitted', 'Submitted'], ['under_review', 'Under review'], ['preprint', 'Preprint'], ['published', 'Published']], pub.status, errors, required=true) }}
+      <div class="form-row">{{ forms.field('doi', 'DOI', pub, errors) }}{{ forms.field('url', 'URL', pub, errors, type='url') }}</div>
+      {{ forms.textarea('abstract', 'Abstract', pub, errors, rows=5) }}
+      <div class="form-row">{{ forms.field('sort_order', 'Sort order', pub, errors, type='number') }}<label class="check"><input type="checkbox" name="is_public" {% if pub.is_public %}checked{% endif %}> Show on public Publications page</label></div>
+      <p class="small muted">Only mark "Published" when the work has actually been published by the venue.</p>
+      <div><button class="btn btn-accent" type="submit">Save</button></div>
+    </form>
+    {% if pub.id %}<form class="mt-1" method="post" action="/admin/publications/{{ pub.id }}/delete" data-confirm="Delete this publication record?">{{ forms.csrf(csrfToken) }}<button class="btn-link" type="submit">Delete</button></form>{% endif %}
+  </section>
+  {% if pub.id %}
+  <section class="panel">
+    <h2>Verification</h2>
+    <p>{{ forms.badge(pub.review_status, 'Review: ' + pub.review_status) }}</p>
+    {% if pub.submitter %}<p class="small muted">Submitted by {{ pub.submitter }}.</p>{% endif %}
+    {% if pub.review_note %}<p class="small">{{ pub.review_note }}</p>{% endif %}
+    <form class="form" method="post" action="/admin/publications/{{ pub.id }}/review">{{ forms.csrf(csrfToken) }}
+      {{ forms.textarea('note', 'Review note', {}, {}, rows=2) }}
+      <div class="btn-row"><button class="btn btn-sm" name="decision" value="approve" type="submit">Approve</button><button class="btn btn-ghost btn-sm" name="decision" value="reject" type="submit">Reject</button></div>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

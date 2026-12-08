@@ -1,0 +1,6 @@
+<p class="small muted mt-0">{{ forms.badge(p.status) }} {{ forms.badge('closed' if p.visibility == 'private' else 'approved', p.visibility) }} · {% if isLead %}You lead this project{% elif isMember %}Team member{% else %}Administrator view{% endif %}</p>
+<nav class="tabs" aria-label="Workspace sections">
+  {% for t in [['', 'Overview', 'overview'], ['/discussion', 'Discussion', 'discussion'], ['/tasks', 'Tasks & milestones', 'tasks'], ['/documents', 'Documents', 'documents'], ['/team', 'Team', 'team'], ['/authorship', 'Authorship', 'authorship']] %}
+  <a href="/workspace/{{ p.slug }}{{ t[0] }}"{% if tab == t[2] %} aria-current="page"{% endif %}>{{ t[1] }}</a>
+  {% endfor %}
+</nav>

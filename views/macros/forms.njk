@@ -1,0 +1,36 @@
+{% macro csrf(token) %}<input type="hidden" name="_csrf" value="{{ token }}">{% endmacro %}
+
+{% macro field(name, label, values, errors, type='text', required=false, hint='', attrs='', placeholder='') %}
+<div class="field">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values | val(name) }}"
+    {% if required %}required{% endif %} {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+    {% if errors and errors[name] %}aria-invalid="true" aria-describedby="e-{{ name }}"{% elif hint %}aria-describedby="h-{{ name }}"{% endif %} {{ attrs | safe }}>
+  {% if hint %}<span class="hint" id="h-{{ name }}">{{ hint }}</span>{% endif %}
+  {% if errors and errors[name] %}<span class="error" id="e-{{ name }}">{{ errors[name] }}</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro textarea(name, label, values, errors, required=false, hint='', rows=5, maxlength='') %}
+<div class="field">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <textarea id="f-{{ name }}" name="{{ name }}" rows="{{ rows }}" {% if required %}required{% endif %} {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+    {% if errors and errors[name] %}aria-invalid="true" aria-describedby="e-{{ name }}"{% elif hint %}aria-describedby="h-{{ name }}"{% endif %}>{{ values | val(name) }}</textarea>
+  {% if hint %}<span class="hint" id="h-{{ name }}">{{ hint }}</span>{% endif %}
+  {% if errors and errors[name] %}<span class="error" id="e-{{ name }}">{{ errors[name] }}</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro select(name, label, options, current, errors, required=false) %}
+<div class="field">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <select id="f-{{ name }}" name="{{ name }}" {% if required %}required{% endif %} {% if errors and errors[name] %}aria-invalid="true"{% endif %}>
+    {% for o in options %}<option value="{{ o[0] }}"{% if (current | str) == (o[0] | str) %} selected{% endif %}>{{ o[1] }}</option>{% endfor %}
+  </select>
+  {% if errors and errors[name] %}<span class="error">{{ errors[name] }}</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro badge(status, label='') %}<span class="badge badge-{{ status }}">{{ label or (status | humanize) }}</span>{% endmacro %}
+
+{% macro avatar(u, cls='') %}{% if u.photo_file_id %}<img class="avatar {{ cls }}" src="/media/photo/{{ u.id }}" alt="" loading="lazy">{% else %}<span class="avatar {{ cls }}" aria-hidden="true">{{ u.full_name | initials }}</span>{% endif %}{% endmacro %}

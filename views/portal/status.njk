@@ -1,0 +1,15 @@
+{% extends "layouts/app.njk" %}
+{% set title = 'Application status' %}
+{% block content %}
+<div class="panel status-hero">
+  {{ forms.badge(account.status, account.status | statuslabel) }}
+  {% if account.status == 'pending_approval' %}
+    <h2 class="mt-1">Your application is being reviewed</h2>
+    <p class="muted">Thank you for verifying your email. An administrator will review your profile and you'll be notified by email. Meanwhile you can update your profile.</p>
+  {% else %}
+    <h2 class="mt-1">Account status: {{ account.status | statuslabel }}</h2>
+    {% if account.status_reason %}<p class="muted">{{ account.status_reason }}</p>{% endif %}
+  {% endif %}
+  <div class="btn-row center-row mt-1"><a class="btn" href="/portal/profile">Edit profile</a></div>
+</div>
+{% endblock %}

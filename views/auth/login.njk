@@ -1,0 +1,32 @@
+{% extends "layouts/base.njk" %}
+{% import "macros/forms.njk" as forms %}
+{% set title = 'Sign in' %}
+{% set noindex = true %}
+{% block transitions %}{% endblock %}
+{% block main %}
+<div class="auth-shell">
+  {% include "auth/_aside.njk" %}
+  <div class="auth-main">
+    <div class="auth-card">
+      <p class="eyebrow">Member portal</p>
+      <h1>Sign in</h1>
+      {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+      <form class="form" method="post" action="/login">
+        {{ forms.csrf(csrfToken) }}
+        <input type="hidden" name="next" value="{{ next }}">
+        {{ forms.field('email', 'Email', values, {}, type='email', required=true, attrs='autocomplete="username" autofocus') }}
+        {{ forms.field('password', 'Password', {}, {}, type='password', required=true, attrs='autocomplete="current-password"') }}
+        <div class="flex between"><button class="btn btn-accent" type="submit">Sign in <span class="arrow">→</span></button><a class="small" href="/forgot-password">Forgot password?</a></div>
+      </form>
+      {% if resend %}
+      <form class="form mt-2" method="post" action="/verify-email/resend">
+        {{ forms.csrf(csrfToken) }}<input type="hidden" name="email" value="{{ values.email }}">
+        <button class="btn btn-ghost btn-sm" type="submit">Resend verification email</button>
+      </form>
+      {% endif %}
+      <hr class="rule">
+      <p class="small muted">New here? <a href="/register">Apply to join the community</a>.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

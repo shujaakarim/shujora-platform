@@ -1,0 +1,6 @@
+{% if flash %}
+<div class="flash flash-{{ flash.type }} flash-floating" role="{{ 'alert' if flash.type == 'error' else 'status' }}">
+  <span>{{ flash.message }}</span>
+  <button type="button" data-dismiss aria-label="Dismiss">×</button>
+</div>
+{% endif %}

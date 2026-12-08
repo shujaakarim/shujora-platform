@@ -1,0 +1,33 @@
+{% extends "layouts/base.njk" %}
+{% set title = o.title %}
+{% set description = o.description | truncate(150) %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs"><a href="/collaborate">Collaborate</a><span>/</span><span>Opportunity</span></nav>
+    <h1>{{ o.title }}</h1>
+    <div class="tags"><span class="badge badge-{{ 'open-opp' if o.status == 'open' else o.status }}">{{ o.status }}</span>{% if o.domain %}<span class="tag">{{ o.domain }}</span>{% endif %}{% if o.project_title %}<span class="tag">Project: {{ o.project_title }}</span>{% endif %}</div>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap split">
+    <div class="prose">
+      <h2 class="mt-0">Description</h2><p>{{ o.description }}</p>
+      {% if o.research_problem %}<h2>Research problem</h2><p>{{ o.research_problem }}</p>{% endif %}
+      {% if o.responsibilities %}<h2>Responsibilities</h2><ul>{% for x in o.responsibilities | lines %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+      {% if o.expected_contributions %}<h2>Expected contributions</h2><p>{{ o.expected_contributions }}</p>{% endif %}
+    </div>
+    <dl class="facts">
+      <div><dt>Positions</dt><dd>{{ o.positions }}</dd></div>
+      {% if o.deadline %}<div><dt>Deadline</dt><dd>{{ o.deadline }}</dd></div>{% endif %}
+      {% if o.required_skills %}<div><dt>Required skills</dt><dd class="tags">{% for s in o.required_skills | lines %}<span class="tag">{{ s }}</span>{% endfor %}</dd></div>{% endif %}
+      <div><dt>Apply</dt><dd>
+        {% if o.status != 'open' %}<span class="muted">Applications are closed.</span>
+        {% elif applied %}You applied · <span class="badge badge-{{ applied.status }}">{{ applied.status }}</span>
+        {% elif user and user.status == 'approved' %}<a class="btn btn-accent btn-sm" href="/portal/opportunities/{{ o.id }}/apply">Apply</a>
+        {% else %}<a class="btn btn-sm" href="/register">Join to apply</a> <a class="small" href="/login?next=/portal/opportunities/{{ o.id }}/apply">Sign in</a>{% endif %}
+      </dd></div>
+    </dl>
+  </div>
+</section>
+{% endblock %}
